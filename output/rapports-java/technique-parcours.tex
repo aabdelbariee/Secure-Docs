@@ -1,0 +1,62 @@
+% Les originaux complets demeurent dans figures/captures_rapport.
+\newlength{\largeurSource}
+\newlength{\hauteurSource}
+\newcommand{\zone}[6]{%
+\settowidth{\largeurSource}{\includegraphics{figures/captures_rapport/#1.png}}%
+\settoheight{\hauteurSource}{\includegraphics{figures/captures_rapport/#1.png}}%
+\includegraphics[width=#6\linewidth,trim={#2\largeurSource} {#3\hauteurSource} {#4\largeurSource} {#5\hauteurSource},clip]{figures/captures_rapport/#1.png}}
+\titrepage{Parcours observé sur la version corrigée}
+Le parcours complémentaire P15 a été enregistré le 31 décembre 2026 à 13 h 09 UTC dans Chrome. Il réunit les décisions HTTP et huit captures de 2\,880 par 1\,880 pixels réalisées avec un compte fictif, indépendamment de la campagne de 10 h 40.
+
+\begin{center}
+\zone{01-inscription}{.51}{.21}{.112}{.20}{.448}\hspace{5mm}
+\zone{03-creation}{.30}{.20}{.30}{.215}{.448}
+\collegende{Inscription et création de la première note. Le titre et le contenu sont les seuls champs de la note. Source P15, vues 01 et 03.}
+\end{center}
+
+\begin{center}
+\zone{02-espace-vide}{.21}{.58}{.036}{.13}{.85}
+\collegende{État initial du compte après l’inscription. Le compteur est à zéro, le bouton de création reste disponible. Source P15, vue 02.}
+\end{center}
+
+L’inscription aboutit à une réponse 201, puis le client récupère la collection avec une réponse 200. La vue vide montre que le navigateur dispose déjà de sa session. La première création obtient ensuite 201 et provoque une nouvelle lecture de la collection. Le formulaire ne demande aucun identifiant de propriétaire.
+
+\bloc{Observation d’interface}{La grille initiale reste vide. React définit un composant \ligne{EmptyState} avec une invitation à créer la première note, mais cette vue ne l’affiche pas. L’action de création reste accessible en haut de page.}
+
+\titrepage{Distinguer les documents autorisés des résultats filtrés}
+\begin{center}
+\zone{04-tableau-de-bord}{.21}{.30}{.035}{.13}{.955}
+\collegende{Après trois créations, le compteur et les trois cartes concordent. La notification confirme l’enregistrement. Source P15, vue 04.}
+\end{center}
+\begin{center}
+\zone{06-recherche}{.21}{.30}{.035}{.13}{.955}
+\collegende{Une seule carte correspond au terme saisi, tandis que la collection conserve trois notes. Source P15, vue 06.}
+\end{center}
+
+La recherche de «\,revue\,» conserve uniquement la note consacrée aux accès. React compare la chaîne au titre et au contenu après conversion en minuscules. Aucune requête de recherche supplémentaire ne figure dans P15. Ce filtre aide à retrouver une note dans la collection déjà autorisée par le serveur.
+
+\textbf{Ergonomie.} Le compteur affiche «\,1 documents\,» et la confirmation de création reste visible après le filtrage. Un libellé au singulier et une notification temporaire clarifieraient le résultat.
+
+\titrepage{Consultation, suppression et fin de session}
+\begin{center}
+\zone{05-lecture}{.29}{.25}{.29}{.25}{.53}\hfill
+\begin{minipage}[b]{.415\linewidth}
+\small\textbf{\sffamily Ouverture du détail}\\[2mm]
+La carte ouvre une fenêtre dédiée à la lecture. L’API reçoit une demande individuelle et renvoie 200. Le contenu est affiché avec le titre et la date. Fermer cette fenêtre laisse la note dans la collection. La suppression est une action séparée.
+\par\vspace{6mm}
+\end{minipage}
+\collegende{Détail de la note «\,Décisions de conception\,» au cours de la session du propriétaire. Source P15, vue 05.}
+\end{center}
+\begin{center}
+\zone{07-apres-suppression}{.21}{.30}{.035}{.13}{.96}
+\collegende{Deux notes restent visibles après la suppression confirmée. Le service a renvoyé 204, puis 200 pour la liste actualisée. Source P15, vue 07.}
+\end{center}
+
+\begin{tableau}{P{42mm}P{42mm}Y}
+\rowcolor{marine}\entete{Séquence de P15}&\entete{Décisions de l’API}&\entete{Interprétation}\\
+Entrée dans l’espace&201 puis 200&Compte créé et collection disponible.\\
+Trois notes&3 couples 201 puis 200&Chaque création est suivie d’une lecture de la collection.\\
+Lecture puis retrait&200, 204, 200&Détail, effacement et actualisation de la liste.\\
+Déconnexion&Retour au formulaire&La vue 08 confirme l’état de l’interface. La révocation serveur reste hors preuve.\\
+\end{tableau}
+L’ensemble comporte onze échanges métier. Le parcours confirme le comportement visible de l’espace USER. La mise à jour par PUT est attestée séparément par P11.

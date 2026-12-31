@@ -1,0 +1,47 @@
+% XeLaTeX ou Tectonic.
+\usepackage[a4paper,top=22mm,bottom=20mm,left=21mm,right=21mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Palatino}{\setmainfont{Palatino}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Menlo}{\setmonofont{Menlo}}{}
+\usepackage[french]{babel}
+\usepackage[table]{xcolor}
+\usepackage{tabularx,booktabs,array,longtable,ragged2e,enumitem,graphicx,fancyhdr,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\makeatletter
+\newcommand{\captionof}[2]{\par\smallskip\refstepcounter{#1}{\sffamily\small\RaggedRight\color{gris}\textcolor{mer}{\bfseries Figure~\thefigure}\enspace #2\par}}
+\makeatother
+\usepackage{hyperref}
+\AtBeginDocument{\special{pdf:minorversion 7}}
+\definecolor{marine}{HTML}{123042}
+\definecolor{mer}{HTML}{00685F}
+\definecolor{gris}{HTML}{435D6D}
+\definecolor{pale}{HTML}{EAF4F3}
+\definecolor{rang}{HTML}{F0F5F7}
+\definecolor{ocre}{HTML}{9B471B}
+\hypersetup{hypertexnames=false,colorlinks=true,linkcolor=mer,urlcolor=mer,pdfauthor={Groupe Secure Docs},pdfsubject={ENSET Mohammedia, projet CCN 3}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{mer}SECURE DOCS}
+\fancyhead[R]{\sffamily\footnotesize\color{gris}\VolumeCourt}
+\fancyfoot[L]{\sffamily\footnotesize\color{gris}ENSET Mohammedia \quad / \quad CCN 3}
+\fancyfoot[R]{\sffamily\footnotesize\color{marine}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{marine}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{mer}}{\thesubsection}{.7em}{}
+\setlist{nosep,leftmargin=5mm,itemsep=3pt}\setlist[itemize]{label=\textbullet}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\entete}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\ligne}[1]{\texttt{#1}}
+\newcommand{\bloc}[2]{\par\medskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{2mm}\sffamily\small\textbf{\textcolor{mer}{#1}}\par #2\vspace{2mm}}}\par\medskip}
+\newenvironment{tableau}[1]{\par\smallskip\small\sffamily\renewcommand{\arraystretch}{1.35}\rowcolors{2}{rang}{white}\tabularx{\linewidth}{#1}}{\endtabularx\par\smallskip}
+\newcommand{\visuel}[4]{\par\medskip\begin{minipage}{\linewidth}\centering
+ \includegraphics[width=\linewidth,height=#2\textheight,keepaspectratio]{figures/#1}
+ \captionof{figure}{#3}\label{#4}
+ \end{minipage}\par\smallskip}
+\newcommand{\preuve}[1]{\footnote{\sffamily\small Pièce #1. L’index des preuves indique le fichier source et son empreinte.}}

@@ -1,0 +1,58 @@
+\clearpage
+\section{Validation croisée des résultats}
+\subsection*{Distinguer lecture autorisée, liste et détail}
+Le tableau de bord présente une collection. La lecture individuelle passe par une autre méthode de service. Même si ces opérations s’appuient sur le même propriétaire, vérifier la liste seule ne suffirait pas. Le second compte de démonstration ne voit pas le document du premier dans le relevé corrigé. P01 complète cette observation pour la lecture unitaire.
+
+\visuel{captures_rapport/10-workflow-idor-secure-bob-headless.png}{.407}{Liste du second compte sur le service corrigé. Le relevé d’interface P02 est associé à l’indicateur de visibilité de P03.}{fig:auditliste}
+
+\begin{tableau}{P{38mm}P{32mm}Y}
+\rowcolor{marine}\entete{Question}&\entete{Pièce}&\entete{Verdict et portée}\\
+Le document existe-t-il pour son propriétaire\,?&P11&Le cycle témoin autorise sa création et sa lecture. Il utilise ses propres objets.\\
+La liste est-elle filtrée\,?&P02, P03&Le relevé de visibilité passe de vrai à faux pour la note privée du premier compte.\\
+Le détail est-il protégé\,?&P01&Le statut de la lecture tierce passe de 200 à 404.\\
+L’écriture est-elle protégée\,?&Code Java&Le garde de propriété est présent. Les mutations entre comptes manquent dans les preuves dynamiques.\\
+\end{tableau}
+
+Les observations positives et négatives viennent de séries différentes. L’association des pièces permet de soutenir le mécanisme de cloisonnement, sans assimiler les identifiants des objets d’un relevé à ceux d’un autre.
+
+\titrepage{Authentification et limitation des tentatives}
+\visuel{captures_rapport/11-workflow-login-throttle-vulnerable-headless.png}{.315}{État initial du formulaire après la série de refus. La capture P02 montre le message utilisateur. P03 fournit le dernier statut 401.}{fig:connexioninitiale}
+\visuel{captures_rapport/12-workflow-login-throttle-secure-headless.png}{.315}{État corrigé du même parcours. Le message indique une attente avant nouvelle tentative et P03 enregistre le statut 429.}{fig:connexionlimitee}
+
+\begin{center}
+\begin{tikzpicture}[x=1.65cm,y=.82cm,font=\sffamily\small]
+\node[anchor=east] at (-.4,1){Initial};
+\node[anchor=east] at (-.4,0){Corrigé};
+\foreach \i in {0,...,5}{
+  \node[font=\footnotesize\sffamily,text=gris] at (\i,1.9){\the\numexpr\i+1\relax};
+  \node[fill=rang,minimum width=13mm,minimum height=6mm] at (\i,1){401};
+  \ifnum\i<5 \node[fill=rang,minimum width=13mm,minimum height=6mm] at (\i,0){401};\fi}
+\node[fill=mer,text=white,minimum width=13mm,minimum height=6mm] at (5,0){429};
+\end{tikzpicture}
+\end{center}
+La transition observable à la sixième réponse corrobore le compteur local. La série ne mesure ni la résistance sous charge, ni le partage d’état entre plusieurs serveurs. La règle reste classée vérifiée sur échantillon dans la matrice V6.3.1.
+
+\titrepage{Deux synthèses ZAP en observation passive}
+\visuel{captures_rapport/13-zap-vulnerable-passive-final-20261231.png}{.345}{P04, service initial. La synthèse native distingue un type moyen, quatre faibles et deux informatifs.}{fig:passifavant}
+\visuel{captures_rapport/14-zap-secure-passive-final-20261231.png}{.345}{P05, service corrigé. Les deux catégories informatives concernent le chargement applicatif et le cache.}{fig:passifapres}
+Le passif initial repère notamment l’absence de CSP. Les observations actives du volume technique élargissent la couverture à l’origine CORS et à Actuator. Une règle absente de cette page de synthèse peut donc être étayée par un autre mode ou une autre source.
+
+\clearpage
+\section{Priorités de traitement et risques résiduels}
+\subsection*{Décision sur la clôture}
+Pour chaque constat, la correction est jugée sur l’effet initialement démontré. Une absence d’alerte sert d’indice complémentaire. La clôture élargie d’un domaine demande des preuves positives et négatives pour les rôles concernés et une justification des fonctions laissées ouvertes.
+
+\begin{tableau}{P{29mm}Y Y}
+\rowcolor{marine}\entete{Priorité}&\entete{Décision et justification}&\entete{Critère de clôture documentaire}\\
+P1, autorisation&Compléter l’autorisation des écritures hors propriété et le fonctionnement normal de l’administration. Les effets possibles concernent l’intégrité et la confidentialité.&Pour chaque rôle, décision attendue et état persistant concordants. Compte ADMIN légitime distinct du cas de rejet SEC-003.\\
+P1, manuel&Le sujet exige une vérification humaine. Les collecteurs ne donnent pas de preuve du passage dans Burp.&Pièce manuelle datée, anonymisée et interprétée sur le serveur Java identifié.\\
+P1, traçabilité&L’analyse d’incident dépend de journaux d’authentification dont l’existence n’est pas établie par les archives.&Échantillons de succès et de refus avec horodatage, résultat et corrélation, sans données de session.\\
+P2, navigateur&Le filtre corrige l’absence de CSP. La valeur de \ligne{base-uri} reste différente du critère V3.4.3.&Politique conforme au critère et essai de restitution des vues légitimes sans régression.\\
+P2, contrat&Les opérations par identifiant ont besoin d’objets existants et l’annuaire d’un contexte administratif.&Série avec décisions positives attribuables et contrats d’entrée et de réponse vérifiés.\\
+P2, cycle de session&L’expiration est observée. Le retrait local du jeton ne suffit pas à prouver une révocation côté serveur.&Politique d’invalidation datée et preuve de son effet pour le contexte visé.\\
+\end{tableau}
+
+\subsection*{Conditions d’une généralisation}
+Le laboratoire sert un poste local et utilise des comptes fictifs. Une exploitation avec des données réelles engagerait d’autres garanties, dont la confidentialité du transport, la gestion des accès aux sauvegardes, la supervision des échecs et la cohérence de l’état sur plusieurs instances. Aucune des mesures locales ne vaut autorisation de mise en production.
+
+\bloc{Avis de l’audit}{Les sept écarts de départ ont une réponse corrective observable sur les parcours cités. Le bilan reste conditionné par les actions P1, l’écart CSP et les limites de couverture documentées. La remise peut présenter les mécanismes établis en distinguant explicitement les vérifications ouvertes.}

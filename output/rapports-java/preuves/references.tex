@@ -1,0 +1,29 @@
+\clearpage
+\section*{Références et pièces de preuve}
+\phantomsection\addcontentsline{toc}{section}{Références et pièces de preuve}
+\begin{tableau}{P{19mm}P{53mm}Y}
+\rowcolor{marine}\entete{Pièce}&\entete{Objet}&\entete{Fichier ou dossier source}\\
+P01 & Comparaison SEC sur les deux builds & \path{sec-001-005-reexecution.json}\\
+P02 & Captures et observations Chrome & \path{normal-workflow-browser-evidence.json}\\
+P03 & Relevé indépendant des statuts HTTP & \path{normal-workflow-api-evidence.json}\\
+P04 à P07 & Quatre rapports ZAP 2.17.1 & \path{zap/current-java-final-20261231/}\\
+P08 & Profils et bilans Semgrep & \path{semgrep-java-custom-comparison-*} et sorties listées dans l’index\\
+P09 & Schemathesis 4.36.5 & \path{schemathesis/} série finale du 31 décembre, JSON et JUnit\\
+P10 & Assertions HTTP associées à ASVS & \path{asvs-validation.json}\\
+P11 & Contrôles Compose et parcours CRUD & \path{compose-smoke.json}\\
+P12 & Observation complémentaire Actuator & \path{runtime-extended-current.json}\\
+P13 & Contrat servi et journaux de build & \path{openapi.yaml} et entrées P13 de l’index\\
+P14 & Tests unitaires Java & \path{junit-java.json}, extrait du XML JUnit Gradle\\
+P15 & Recette React du propriétaire & \path{recette-interface.json} et huit captures de la session du 31 décembre\\
+\end{tableau}
+
+Les fichiers livrés dans \path{preuves/} regroupent les mesures nécessaires au rapport. L’index CSV décrit les originaux conservés au laboratoire, y compris les fichiers bruts exclus de la copie de diffusion. Celui-ci identifie chaque source par son empreinte SHA-256. Les PNG de \path{figures/} reproduisent les captures de la recette et les synthèses HTML de ZAP. Les entrées CODE identifient les sources consultées.
+
+\subsection*{Référentiels}
+\begin{itemize}
+ \item ENSET Mohammedia, \emph{Projet de module 1, Sécurité des applications}, \path{Projet1_CCN_SDIA.pdf}. Sections 3.3, 5 à 9, 10.2 et 10.3.
+ \item OWASP, \href{https://top10.owasp.org/2025/}{Top 10, édition 2025} et \href{https://api-security.owasp.org/editions/2023/en/0x00-toc/}{API Security Top 10, édition 2023}.
+ \item OWASP, \href{https://github.com/OWASP/ASVS/tree/v5.0.0}{Application Security Verification Standard, version 5.0.0} et \href{https://owasp.org/www-project-web-security-testing-guide/}{Web Security Testing Guide}.
+ \item \href{https://www.zaproxy.org/docs/}{OWASP ZAP}, \href{https://semgrep.dev/docs/}{Semgrep} et \href{https://schemathesis.readthedocs.io/}{Schemathesis}, documentation des outils utilisés par le groupe.
+ \item \href{https://enset-media.ac.ma/wp-content/uploads/2025/12/ENSET-logo.png}{ENSET Mohammedia, logo institutionnel} utilisé sur la page de garde.
+\end{itemize}

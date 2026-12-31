@@ -1,0 +1,28 @@
+{
+  "horodatage_navigateur_utc": "2026-12-31T10:40:23.940Z",
+  "horodatage_http_utc": "2026-12-31T10:40:13.641Z",
+  "navigateur": "Chrome/159.0.8154.113",
+  "document_privé_visibilité": {
+    "avant": true,
+    "après": false
+  },
+  "note_balisée": {
+    "création_avant": 201,
+    "création_après": 400,
+    "appel_rendu_instrumenté": true,
+    "boîte_native_observée": false
+  },
+  "connexion_injection": {
+    "avant": 200,
+    "après": 400
+  },
+  "recherche": {
+    "témoin_avant": 0,
+    "lot_avant": 11,
+    "route_après": 404
+  },
+  "limitation": {
+    "dernière_réponse_avant": 401,
+    "dernière_réponse_après": 429
+  }
+}

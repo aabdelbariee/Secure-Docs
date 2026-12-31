@@ -1,0 +1,65 @@
+{
+  "horodatage_utc": "2026-12-31T10:40:18.641Z",
+  "résultat": {
+    "passed": 11,
+    "total": 11,
+    "allPassed": true
+  },
+  "assertions": [
+    {
+      "référence": "V3.4.3",
+      "statut_http": 200,
+      "réussie": true
+    },
+    {
+      "référence": "V3.4.2",
+      "statut_http": 403,
+      "réussie": true
+    },
+    {
+      "référence": "V2.2.2/V6.2.1",
+      "statut_http": 400,
+      "réussie": true
+    },
+    {
+      "référence": "V6.2.1",
+      "statut_http": 201,
+      "réussie": true
+    },
+    {
+      "référence": "V8.2.1",
+      "statut_http": 403,
+      "réussie": true
+    },
+    {
+      "référence": "V6.3.1",
+      "statut_http": 429,
+      "réussie": true
+    },
+    {
+      "référence": "V9.1.1",
+      "statut_http": 401,
+      "réussie": true
+    },
+    {
+      "référence": "V2.2.2",
+      "statut_http": 201,
+      "réussie": true
+    },
+    {
+      "référence": "V1.2.4",
+      "statut_http": 404,
+      "réussie": true
+    },
+    {
+      "référence": "V8.2.1",
+      "statut_http": 401,
+      "réussie": true
+    },
+    {
+      "référence": "V4.1.4",
+      "statut_http": 405,
+      "réussie": true
+    }
+  ]
+}

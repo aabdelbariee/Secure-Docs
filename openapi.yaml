@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Secure Docs API
+  version: 2.0.0
+  description: API de gestion de documents confidentiels, sécurisée par JWT.
+servers:
+  - url: http://127.0.0.1:3000
+tags:
+  - name: System
+  - name: Authentication
+  - name: Resources
+  - name: Administration
+paths:
+  /health:
+    get:
+      tags: [System]
+      responses:
+        '400': { description: Invalid request framing or body }
+        '200': { description: Service available }
+  /openapi.yaml:
+    get:
+      tags: [System]
+      responses:
+        '400': { description: Invalid request framing or body }
+        '200': { description: OpenAPI contract }
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201': { description: Registered }
+        '400': { description: Invalid JSON or input }
+        '415': { description: Unsupported media type }
+        '409': { description: Conflict }
+        '405': { description: Method not allowed }
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200': { description: Authenticated }
+        '400': { description: Invalid JSON }
+        '415': { description: Unsupported media type }
+        '401': { description: Invalid credentials }
+        '429': { description: Too many failed login attempts }
+        '405': { description: Method not allowed }
+  /api/resources:
+    get:
+      tags: [Resources]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '400': { description: Invalid request framing or body }
+        '200': { description: Owned resources }
+        '401': { description: 'Missing, invalid or expired token' }
+        '405': { description: Method not allowed }
+    post:
+      tags: [Resources]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentInput' }
+      responses:
+        '201': { description: Created }
+        '400': { description: Invalid JSON or input }
+        '415': { description: Unsupported media type }
+        '401': { description: 'Missing, invalid or expired token' }
+        '405': { description: Method not allowed }
+  /api/resources/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Resources]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '400': { description: Invalid request framing or body }
+        '200': { description: Document owned by the caller or visible to ADMIN }
+        '401': { description: 'Missing, invalid or expired token' }
+        '404': { description: Not found or not visible to the caller }
+        '405': { description: Method not allowed }
+    put:
+      tags: [Resources]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentInput' }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Invalid JSON or input }
+        '415': { description: Unsupported media type }
+        '401': { description: 'Missing, invalid or expired token' }
+        '403': { description: Caller is not the owner or ADMIN }
+        '404': { description: Resource not found }
+        '405': { description: Method not allowed }
+    delete:
+      tags: [Resources]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '400': { description: Invalid request framing or body }
+        '204': { description: Deleted }
+        '401': { description: 'Missing, invalid or expired token' }
+        '403': { description: Caller is not the owner or ADMIN }
+        '404': { description: Resource not found }
+        '405': { description: Method not allowed }
+  /api/admin/users:
+    get:
+      tags: [Administration]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '400': { description: Invalid request framing or body }
+        '200': { description: User directory for ADMIN }
+        '401': { description: 'Missing, invalid or expired token' }
+        '403': { description: Caller is not ADMIN }
+        '405': { description: Method not allowed }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 12, maxLength: 128 }
+    DocumentInput:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Must contain at least one non-whitespace character and no angle brackets.
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+          description: Must contain at least one non-whitespace character and no angle brackets.

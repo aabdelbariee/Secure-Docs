@@ -1,0 +1,46 @@
+\section{Contexte et objectifs}
+\sujet{Sécurité des applications, projet de module n° 1 \quad / \quad §§ 1 à 3}
+
+\subsection*{La confidentialité d’une note comme critère de conception}
+Un collaborateur consigne une décision dans une note privée. Il doit pouvoir la retrouver, la corriger et la supprimer. Son collègue dispose du même rôle USER, mais de droits différents sur cette note. Une vérification du rôle seule autoriserait les deux personnes. L’application doit donc tenir compte du lien entre le compte authentifié et le document demandé. C’est cette différence entre \emph{droit d’utiliser le service} et \emph{droit d’agir sur un objet précis} qui guide l’étude.
+
+L’administration ajoute un deuxième niveau de décision. Un administrateur peut consulter l’annuaire et intervenir sur d’autres documents. Une seule erreur d’attribution du rôle peut ainsi affecter plusieurs comptes. Le modèle exige que l’identité soit établie avant que le serveur décide des droits. Une donnée affichée par React ne suffit jamais à établir cette identité.
+
+\subsection*{Trois objectifs mesurables}
+\begin{tableau}{P{36mm}Y Y}
+\rowcolor{marine}\entete{Objectif}&\entete{Critère de réussite}&\entete{Élément observé}\\
+Conserver le service&Un propriétaire effectue le cycle documentaire complet après correction.&P11 suit la création, la liste, la lecture, la modification et la suppression.\\
+Isoler les comptes&La liste et le détail respectent la même frontière. L’annuaire est réservé à ADMIN.&P01 et P03 rapprochent la décision de l’API de ce que voit le second utilisateur dans P02.\\
+Évaluer les corrections&Chaque verdict indique le mécanisme responsable, l’effet mesuré et les réserves.&Les fiches SEC distinguent les constats confirmés, les alertes et les points à contrôler.\\
+\end{tableau}
+
+\subsection*{Du prototype à la campagne Java}
+L’ancien prototype Node.js stockait les documents dans un fichier JSON. Le passage à Spring Boot et MySQL a déplacé les règles de propriété vers des services transactionnels et introduit des contraintes relationnelles. Le protocole compare deux applications \textbf{Java}, l’une avant correction, l’autre après. Mélanger les relevés du prototype et ceux de la migration aurait confondu l’effet des protections avec un changement de technologie.
+
+\bloc{Résultat central}{La lecture du propriétaire reste disponible avec HTTP 200. Pour un autre titulaire de compte, la lecture précédemment admise reçoit 404. Ce contraste étaye la confidentialité de la lecture sur les objets observés. Les droits d’écriture croisés demandent une preuve distincte.}
+
+\titrepage{Périmètre, versions et critères d’acceptation}
+\begin{tableau}{P{36mm}Y Y}
+\rowcolor{marine}\entete{Élément}&\entete{Référence initiale}&\entete{Version corrigée}\\
+Identité observée&\ligne{0.1.0-vulnerable}, port 3100.&\ligne{2.0.0}, port 3000.\\
+Exécution&Java 24, Spring Boot 4.2.1.&Java 24, Spring Boot 4.2.1.\\
+Stockage&MySQL 8.4, schéma et volume dédiés au laboratoire initial.&MySQL 8.4, schéma et volume dédiés à la variante corrigée.\\
+Interface&Client React commun, parcours pédagogique.&Client React commun, traitement de texte et recherche locale.\\
+Périmètre réseau&Port publié sur la boucle locale. Aucun port MySQL publié sur l’hôte.&Même restriction. Les résultats HTTP restent propres au poste de recette.\\
+\end{tableau}
+\sourcecode{P01, fichiers Gradle et configuration Compose du projet.}
+
+\subsection*{Ce que la comparaison maintient constant}
+Les deux services partagent le domaine métier, des rôles de même nom et une interface issue du même projet. Les comptes et les objets de chaque base restent indépendants. La comparaison porte donc sur des conditions métier équivalentes. Les identifiants techniques et le nombre de documents déjà présents peuvent changer d’une exécution à l’autre.
+
+La différence entre les versions regroupe plusieurs changements simultanés. Par exemple, un document non conforme peut être rejeté avant que React ait à l’afficher. Cette réponse démontre la validation du formulaire côté serveur. Pour attribuer au rendu textuel sa contribution propre, il faut aussi examiner la branche d’affichage du client. Les sections suivantes explicitent ces niveaux de preuve.
+
+\subsection*{Lecture des indicateurs}
+\begin{tableau}{P{31mm}Y Y}
+\rowcolor{marine}\entete{Indicateur}&\entete{Unité comptée}&\entete{Limite de l’inférence}\\
+5 comparaisons&Un scénario SEC évalué sur deux états du service.&Un succès côté initial signifie que l’écart attendu apparaît.\\
+13 contrôles&Une observation fonctionnelle ou un refus attendu dans P11.&Le lot réunit trois contrôles de disponibilité, deux de compte, cinq sur les documents et trois refus.\\
+11 assertions&Une condition HTTP évaluée par P10.&Plusieurs assertions peuvent nourrir la même exigence ASVS.\\
+241 cas&Un cas généré par Schemathesis sur le contrat corrigé.&Le nombre ne dénombre ni utilisateurs, ni documents, ni vulnérabilités.\\
+\end{tableau}
+Les sept fiches du second volume ajoutent aux cinq comparaisons deux constats complémentaires. Les rapports d’outils servent à corroborer ces fiches sans multiplier les incidents pour une même cause.

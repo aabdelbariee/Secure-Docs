@@ -1,0 +1,21 @@
+\begin{center}
+\begin{tikzpicture}[
+ carte/.style={draw=mer!60,fill=pale,rounded corners=2pt,text width=30mm,align=center,minimum height=17mm,font=\small\sffamily},
+ api/.style={carte,text width=43mm},
+ fil/.style={-{Stealth[length=2mm]},line width=.55pt,draw=gris},
+ leg/.style={font=\footnotesize\sffamily,text=gris}]
+ \node[carte] (navigateur) at (0,0) {Navigateur\\Client React};
+ \node[api] (corrige) at (6.0,1.4) {Spring Boot corrigé\\\textbf{127.0.0.1:3000}};
+ \node[api] (initial) at (6.0,-1.4) {Spring Boot vulnérable\\\textbf{127.0.0.1:3100}};
+ \node[carte] (mysql1) at (11.6,1.4) {MySQL 8.4\\Volume corrigé};
+ \node[carte] (mysql2) at (11.6,-1.4) {MySQL 8.4\\Volume vulnérable};
+ \draw[fil] (navigateur.east) -- (corrige.west);
+ \draw[fil] (navigateur.east) -- (initial.west);
+ \draw[fil] (corrige) -- node[leg,above]{JPA} (mysql1);
+ \draw[fil] (initial) -- node[leg,below]{JDBC et JPA} (mysql2);
+ \draw[densely dashed,gris] (3,-2.65) -- (3,2.5);
+ \node[leg,anchor=north] at (3,-2.65) {Frontière HTTP};
+ \node[leg] at (8.75,-2.8) {Compose, volumes distincts};
+\end{tikzpicture}
+\captionof{figure}{Séparation des services et des volumes, d’après le fichier Compose du projet.}
+\end{center}

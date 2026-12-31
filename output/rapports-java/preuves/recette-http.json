@@ -1,0 +1,67 @@
+[
+  {
+    "path": "/health",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/openapi.yaml",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/api/auth/register",
+    "status": 201,
+    "passed": true
+  },
+  {
+    "path": "/api/auth/login",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/api/resources POST",
+    "status": 201,
+    "passed": true
+  },
+  {
+    "path": "/api/resources GET list",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/api/resources/{id} GET own",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/api/resources/{id} PUT own",
+    "status": 200,
+    "passed": true
+  },
+  {
+    "path": "/api/resources/{id} DELETE own",
+    "status": 204,
+    "passed": true
+  },
+  {
+    "path": "/actuator/health unauthenticated",
+    "status": 401,
+    "passed": true
+  },
+  {
+    "path": "/health unexpected CORS origin",
+    "status": 403,
+    "passed": true
+  },
+  {
+    "path": "TRACE /api/auth/login",
+    "status": 405,
+    "passed": true
+  }
+]

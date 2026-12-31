@@ -1,0 +1,197 @@
+\clearpage
+\section{Matrice de vérification ASVS}
+\sujet{ASVS 5.0.0 \quad / \quad sélection des exigences des §§ 6.5 et 8.2}
+La sélection couvre douze exigences. Sept sont vérifiées sur échantillon, trois restent partielles, une présente un écart et une n’a pas été évaluée. Le niveau indiqué appartient à l’exigence. Aucune certification globale ne peut être déduite de cet échantillon.
+\input{preuves/matrice-asvs}
+
+\titrepage{Lecture critique des exigences}
+\subsection*{Une assertion réussie peut laisser une exigence ouverte}
+P10 indique onze assertions réussies. Le contrôle V3.4.3 y constate une réponse HTTP 200 et une politique CSP présente. L’exigence normative précise aussi son contenu. Le filtre envoie \texttt{object-src 'none'} et \texttt{base-uri 'self'}. La première directive exclut les objets intégrés. La seconde permet encore une base d’URL de même origine. La politique minimale du référentiel attend \texttt{base-uri 'none'}. L’assertion réussie et l’écart de la matrice sont donc compatibles.
+
+\begin{tableau}{P{31mm}Y Y}
+\rowcolor{marine}\entete{Question}&\entete{Preuve disponible}&\entete{Décision retenue}\\
+V3.4.3, contenu CSP&La réponse contrôlée contient une politique. Le filtre en donne le détail.&Écart sur une directive. Vérification du contenu complet à maintenir après évolution.\\
+V8.2.2, périmètre des objets&Le cas SEC-001 couvre la lecture. La liste concorde avec la restriction de propriété.&Partiel. La décision sur une modification tierce et son effet sur l’état persistant restent à observer.\\
+V9.2.1, temps&La date de fin de validité est contrôlée sur un cas expiré.&Partiel. Le comportement à la borne de début de validité n’a pas été consigné.\\
+V16.3.1, trace&Les journaux de construction et de recette situent des tests dans le temps.&Non évalué. Une trace applicative de connexion a une finalité distincte.\\
+\end{tableau}
+
+\subsection*{Réconcilier les identifiants et les preuves}
+Le fichier d’assertions utilise V9.1.1 pour une réponse à un jeton expiré. L’index de la matrice affecte cet événement à la validité temporelle V9.2.1. La décision liée à l’intégrité V9.1.1 s’appuie sur SEC-003 et le décodeur configuré. La pièce originale garde son identifiant afin que la transformation puisse être relue.
+
+Le contrôle de longueur V6.2.1 illustre une autre nuance. La politique serveur accepte une longueur minimale de douze points de code. Elle dépasse le seuil minimal de huit de cette version d’ASVS et reste inférieure à la longueur recommandée de quinze. Le test de frontière porte sur l’acceptation du champ, pas sur la qualité imprévisible du secret choisi.
+
+\bloc{Règle de décision}{Le fichier CSV associe à chaque référence le mécanisme, l’observation, le statut et sa réserve. Lorsqu’une obligation regroupe plusieurs conditions, une seule réponse positive ne clôt que la partie effectivement observée.}
+
+\clearpage
+\section{Vulnérabilités confirmées}
+Les identifiants SEC-001 à SEC-005 correspondent à P01. Les deux suivants regroupent les constats complémentaires de P02, P03 et P12. L’unité de comptage est la cause d’un effet observé, même si plusieurs outils signalent cette cause.
+
+\begin{tableau}{P{22mm}P{41mm}Y P{24mm}}
+\rowcolor{marine}\entete{Fiche}&\entete{Composant}&\entete{Effet confirmé avant correction}&\entete{Gravité}\\
+SEC-001&Propriété des notes&Un second compte peut lire le texte d’une note privée et le voir dans sa liste.&Élevée\\
+SEC-002&Annuaire&Un utilisateur ordinaire obtient des données relatives à d’autres comptes.&Élevée\\
+SEC-003&Confiance dans l’identité&Une identité administrative non légitime est acceptée sur la fonction réservée.&Élevée\\
+SEC-004&Politique CORS&La réponse accorde l’origine extérieure étudiée. L’impact dépend du contexte de lecture par le navigateur.&Moyenne\\
+SEC-005&Note persistante&Le rendu interprète une donnée enregistrée comme un comportement actif chez le lecteur.&Élevée\\
+SEC-006&Connexion et recherche&Une session est accordée à tort. Une recherche renvoie onze éléments au lieu de zéro dans le lot de P03.&Élevée\\
+SEC-007&Supervision&Le service de gestion expose son état de santé sans authentification.&Faible\\
+\end{tableau}
+
+\subsection*{Interprétation de deux preuves délicates}
+\textbf{Rendu actif.} La création initiale a reçu 201. Le contenu a été relu et le navigateur instrumenté a enregistré l’appel du marqueur lors de la restitution. Ce dernier fait distingue l’exécution d’un simple stockage de texte. Le navigateur n’a pas affiché de boîte de dialogue native dans la preuve conservée. Après correction, la création comparée reçoit 400, ce qui place la première protection en amont du rendu.
+
+\textbf{Recherche SQL.} Le témoin initial et le lot comparé appartiennent à la même série P03. La différence de onze éléments mesure le périmètre de ce jeu synthétique. Elle ne dénombre ni comptes réels, ni documents nécessairement distincts de ceux d’une campagne antérieure. Sur le corrigé, l’ancienne recherche répond 404. L’examen des dépôts de données et la sélection locale du client expliquent la disparition de cette fonction serveur.
+
+La gravité qualifie le risque au point de départ. La validation après correction et la couverture manquante de chaque cas sont détaillées dans le second volume.
+
+\clearpage
+\section{Corrections implémentées}
+\subsection*{Identité, mot de passe et octroi des droits}
+L’inscription normalise l’adresse par suppression des espaces extérieurs et conversion en minuscules. Le service contrôle l’unicité et confie la transformation du mot de passe à BCrypt, configuré avec un coût de 12. La base conserve le résultat. La vue publique renvoie l’identifiant, le courriel, le rôle et la date de création. Elle exclut le hachage.
+
+Pour une connexion, le service sélectionne le compte par adresse puis effectue la comparaison avec l’encodeur. Une empreinte de substitution est calculée lors de la création du service. Son utilisation lorsqu’aucun compte ne correspond maintient un travail de comparaison dans ce cas. Le projet ne fournit pas de mesure permettant de conclure à des durées identiques.
+
+\trame{Comparaison dans le service}{AuthService.java}{\ttfamily\footnotesize
+boolean validPassword = passwordEncoder.matches(request.password(),\\
+\hspace*{5mm}user == null ? dummyPasswordHash : user.getPasswordHash());}
+\sourcecode{Méthode \ligne{login}, sous \path{service/AuthService.java}.}
+
+\subsection*{Du jeton aux permissions}
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small, etape/.style={text width=31mm,align=center,draw=mer!60,fill=pale,minimum height=14mm},fleche/.style={-{Stealth},semithick,gris}]
+\node[etape] (a) at (0,0) {Identité émise\\sujet et rôle};
+\node[etape] (b) at (4,0) {Intégrité, émetteur\\et temps};
+\node[etape] (c) at (8,0) {Autorité Spring\\USER ou ADMIN};
+\node[etape] (d) at (12,0) {Décision sur route\\puis sur objet};
+\draw[fleche](a)--(b);\draw[fleche](b)--(c);\draw[fleche](c)--(d);
+\draw[fleche](b.south)--++(0,-.7)node[below,align=center,text=ocre]{Identité refusée\\401};
+\draw[fleche](d.south)--++(0,-.7)node[below,align=center,text=ocre]{Droit insuffisant\\403 ou lecture filtrée à 404};
+\end{tikzpicture}
+\collegende{Décisions du serveur, d’après les services de jeton, de sécurité et de documents.}
+\end{center}
+
+Le service d’émission associe le sujet à l’identifiant du compte, fixe l’émetteur et déduit l’expiration de l’instant d’émission. La durée par défaut est de quinze minutes. Le décodeur Nimbus est configuré pour HS256. Il reçoit la clé par configuration externe et vérifie le format attendu avant la conversion du rôle en autorité. Le démarrage refuse une valeur de moins de 32 octets.
+
+La déconnexion du navigateur retire l’état conservé dans \ligne{localStorage}. Une politique sans session serveur évite de maintenir une session HTTP classique. Le retrait local et l’invalidation immédiate de tout jeton déjà émis sont deux garanties différentes. La seconde n’est pas établie par les relevés.
+
+\titrepage{Limiter les échecs tout en maîtrisant la mémoire}
+Le limiteur regroupe les tentatives selon l’adresse cliente et le compte normalisé. Le premier échec initialise une fenêtre d’une minute. À l’intérieur de cette fenêtre, le service incrémente le compteur. Après cinq erreurs, la vérification suivante est arrêtée avant la comparaison du mot de passe. Une connexion réussie avant blocage réinitialise l’entrée.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily, s/.style={draw=gris!55,fill=rang,align=center,minimum width=31mm,minimum height=13mm},l/.style={-{Stealth},semithick,gris},m/.style={above,font=\sffamily\footnotesize,text=marine}]
+\node[s] (a) at (0,0) {Aucune entrée};
+\node[s] (b) at (5.5,0) {Fenêtre active\\1 à 4 refus};
+\node[s,fill=pale] (c) at (11,0) {Seuil atteint\\5 refus};
+\draw[l](a)--node[m]{1\textsuperscript{er} échec}(b);
+\draw[l](b)--node[m]{5\textsuperscript{e} échec}(c);
+\draw[l] (b.south) --++ (0,-.65) -| node[pos=.25,below,font=\footnotesize]{Succès ou expiration} (a.south);
+\draw[l](c.north) --++(0,.9) -| node[pos=.25,m]{Expiration de la fenêtre à la consultation}(a.north);
+\draw[l](c.south)--++(0,-.8) node[below,align=center,font=\footnotesize,text=ocre]{Nouvelle demande dans la fenêtre\\HTTP 429};
+\end{tikzpicture}
+\collegende{Transitions du compteur local, d’après \ligne{LoginAttemptLimiter} et \ligne{AuthService}. Les échecs intermédiaires incrémentent le compteur.}
+\end{center}
+
+\trame{Bornes du compteur}{LoginAttemptLimiter.java}{\ttfamily\footnotesize
+private static final int MAX\_FAILURES = 5;\\
+private static final int MAX\_TRACKED\_IDENTITIES = 50\_000;\\
+private static final long WINDOW\_MILLIS = Duration.ofMinutes(1).toMillis();}
+La structure \ligne{LinkedHashMap} ordonne les entrées selon l’accès. Avant d’ajouter une nouvelle identité à pleine capacité, le service retire l’entrée la moins récemment consultée. La taille maximale limite le nombre d’entrées en mémoire. La durée de conservation effective dépend des consultations et des évictions.
+
+\begin{tableau}{P{43mm}Y Y}
+\rowcolor{marine}\entete{Garantie}&\entete{Établie par}&\entete{Limite}\\
+Seuil fonctionnel&P03 et P10 donnent 429. P14 isole le passage à l’état bloqué.&Une série isolée ne caractérise pas la charge concurrente.\\
+Mémoire bornée&Le test Java limite la structure à deux entrées et observe une éviction.&La valeur de 50\,000 provient de la configuration du code.\\
+Réinitialisation&Le test de composant observe le retrait d’une entrée après succès.&Le compteur appartient à une seule instance du processus.\\
+\end{tableau}
+
+\titrepage{Validation des données et gestion des erreurs}
+Trois niveaux de contrôle interviennent avant l’écriture. Le désérialiseur exige une valeur JSON de type chaîne. Jakarta Validation contrôle la forme et les tailles de l’objet d’entrée. Le service rattache ensuite la donnée validée au compte identifié. Le passage explicite par un objet de transfert empêche le formulaire de déterminer le propriétaire lors d’une création.
+
+\trame{Contrôle de longueur des chaînes}{CodePointLengthValidator.java}{\ttfamily\footnotesize
+if (value == null) return true;\\
+int length = Character.codePointCount(value, 0, value.length());\\
+return length >= min \&\& length <= max;}
+Le validateur laisse la présence au contrôle \ligne{@NotBlank}. Le calcul en points de code évite d’assimiler certaines paires d’unités UTF-16 à deux caractères dans les limites du contrat. Un point de code et un graphème perçu à l’écran peuvent néanmoins différer. Le test de frontière est donc formulé dans l’unité réellement comptée.
+
+\begin{tableau}{P{36mm}P{43mm}Y}
+\rowcolor{marine}\entete{Situation}&\entete{Réponse prévue}&\entete{Mécanisme et portée}\\
+Corps illisible ou type inattendu&400, \ligne{BAD\_REQUEST}&La désérialisation signale une incompatibilité. Le gestionnaire renvoie un message métier court.\\
+Champ non conforme&400, \ligne{VALIDATION\_ERROR}&Les longueurs et contraintes du DTO sont évaluées avant l’appel au service.\\
+Conflit de persistance&409, \ligne{CONFLICT}&Un conflit d’intégrité reçoit un message générique. La réponse ne reprend pas le détail du moteur SQL.\\
+Format non accepté&415&Le gestionnaire prend en charge le type de contenu non supporté.\\
+Méthode non prévue&405 avec \ligne{Allow}&Le filtre de méthodes fixe les opérations permises pour les routes connues. Ce cas est observé en P10 et P11.\\
+\end{tableau}
+\sourcecode{\ligne{ApiExceptionHandler}, \ligne{ApiModels} et \ligne{HttpMethodGuardFilter}.}
+
+Le tableau distingue les sorties prévues dans le code des statuts observés en exécution. Les options Spring empêchent l’inclusion automatique des messages internes et des traces de pile. Les exceptions métier conservent une raison contrôlée par le service. La qualité des messages reste à vérifier lors de l’ajout de nouvelles routes.
+
+\clearpage
+\section{Validation des protections}
+\sujet{Matrice avant et après, § 8.1 \quad / \quad résultats P01, P03, P10 à P12}
+\subsection*{Deux critères pour une correction}
+Le service doit refuser l’effet indésirable tout en maintenant une action prévue par le cahier des charges. Lorsque le témoin positif manque, le tableau le signale. Les lignes de comparaison utilisent le même identifiant que les fiches d’audit.
+
+\begin{tableau}{P{31mm}P{32mm}P{39mm}Y}
+\rowcolor{marine}\entete{Contrôle}&\entete{Avant}&\entete{Après}&\entete{Témoin ou réserve}\\
+SEC-001, objet&Lecture tierce 200&404 et absence dans la liste&Lecture du propriétaire 200 en P11.\\
+SEC-002, fonction&USER accède à l’annuaire, 200&403 pour USER&Parcours ADMIN positif non documenté par P09.\\
+SEC-003, identité&Rôle indu accepté, 200&401 sur le cas de signature rejetée&Session légitime utilisable pour le CRUD. Expiration traitée à part.\\
+SEC-004, CORS&Origine réfléchie&Absence d’autorisation, refus 403 en P10&Interface de même origine disponible.\\
+SEC-005, rendu&201 et marqueur observé&Création refusée à 400&Note ordinaire créée à 201 puis lue à 200.\\
+SEC-006, SQL&Session indue et recherche de 0 à 11&Connexion 400 et route ancienne à 404&Connexion légitime 200. Recherche locale dans la sélection autorisée.\\
+SEC-007, gestion&Actuator accessible, 200&401 sans session&Point public de disponibilité à 200.\\
+\end{tableau}
+
+\subsection*{Les treize décisions de la recette Compose}
+\begin{tableau}{P{42mm}P{53mm}Y}
+\rowcolor{marine}\entete{Famille}&\entete{Résultats dans l’ordre}&\entete{Portée}\\
+Disponibilité&200, 200, 200&Santé, interface, contrat YAML.\\
+Compte&201, 200&Inscription et connexion.\\
+Document&201, 200, 200, 200, 204&Création, liste, détail, mise à jour et suppression.\\
+Refus attendus&401, 403, 405&Actuator, origine et méthode.\\
+\end{tableau}
+\sourcecode{P11, détail dans \path{preuves/recette-http.json}.}
+Les treize résultats satisfont leur condition. Le contrat est servi avec 5\,293 octets dans P11. La disponibilité du fichier ne vaut pas validation de tous ses schémas de réponse.
+
+\titrepage{Validation au niveau des composants Java}
+\subsection*{Ce que couvrent les six tests}
+P14 contient six tests JUnit exécutés sur le projet corrigé, sans échec, erreur ou cas ignoré. Le fichier XML de la campagne attribue 0,783 seconde à la suite. Chaque test isole une propriété dont l’interprétation serait délicate à partir d’un simple statut HTTP.
+
+\begin{tableau}{P{37mm}Y Y}
+\rowcolor{marine}\entete{Propriété}&\entete{Vérification observée}&\entete{Portée}\\
+Type JSON strict&La lecture d’un contenu booléen et d’un champ d’authentification numérique lève une exception.&Le type est contrôlé avant validation métier. Le test n’observe pas la réponse HTTP finale.\\
+Noms des rôles&Les constantes du domaine portent les noms USER et ADMIN.&La cohérence du libellé ne démontre pas le succès d’une fonction ADMIN.\\
+Longueur minimale&Onze points de code échouent, douze sont acceptés par le validateur.&La frontière de longueur est établie pour le jeu Unicode retenu.\\
+Titre documentaire&Un titre de 121 points de code viole la limite de 120.&Le cas supérieur est couvert. La taille du contenu a sa propre borne.\\
+Seuil et remise à zéro&Après cinq échecs le compteur est bloquant. La méthode de succès remet l’état à zéro.&Le test cible le composant et P10 complète par une décision HTTP.\\
+Éviction&À capacité réduite à deux, l’introduction d’une troisième entrée écarte la plus ancienne.&Le mécanisme est exercé à petite échelle sans mesure de saturation.\\
+\end{tableau}
+\sourcecode{P14, \ligne{SecureDocsUnitTests.java} et \path{preuves/junit-java.json}.}
+
+\subsection*{Pourquoi rapprocher les suites}
+Le niveau Java établit le fonctionnement d’une règle isolée. Le niveau HTTP établit la décision exposée au client. La vue fournit la façon dont cette décision est communiquée. Pour la limitation, P14 établit la transition interne, P10 mesure 429 et P02 montre le message d’attente. Pour les longueurs Unicode, le niveau Java apporte la preuve la plus précise. Le dossier n’attribue pas au navigateur une vérification qu’il n’a pas fournie.
+
+\bloc{Règle de conservation}{Une nouvelle exécution peut avoir une durée différente. La comparaison de non-régression porte sur les six propriétés et leurs verdicts. Les métriques de temps ci-dessus restent rattachées au fichier P14 d’origine.}
+
+\clearpage
+\section{Conclusion}
+\subsection*{Réponse à la problématique}
+Le projet montre qu’une application peut conserver le cycle complet d’une note tout en retirant l’accès d’un autre compte. La preuve la plus utile tient à la combinaison de trois observations. Le propriétaire continue à lire son document, la liste du second utilisateur ne le contient plus et le détail hors propriété reçoit 404. Cette cohérence vient du prédicat de propriété appliqué côté serveur.
+
+L’annuaire met en évidence une décision distincte. Un utilisateur reconnu reçoit 403 lorsque le rôle manque. Une identité dont la signature est rejetée reçoit 401 avant la décision de rôle. Cette distinction rattache chaque correction à la bonne couche et évite de confondre la gestion du compte, l’intégrité de la session et l’autorisation métier.
+
+\subsection*{Bilan de la remise}
+\begin{tableau}{P{35mm}Y P{32mm}}
+\rowcolor{marine}\entete{Exigence}&\entete{Éléments fournis et limites}&\entete{Renvoi}\\
+Application et pile technique&Deux états Java, données MySQL séparées, interface React et contrat OpenAPI.&Sections 1 à 3.\\
+Menaces et audit&Modèle STRIDE et décisions graduées par qualité de preuve. Le relevé manuel Burp reste à fournir.&Sections 4 à 6.\\
+Outils automatiques&Quatre rapports ZAP, profils Semgrep distingués et couverture des dix opérations avec deux limites de contexte.&Sections 7 à 9.\\
+Exigences ASVS&Douze exigences reliées aux contrôles. L’écart CSP demeure ouvert.&Section 10 et CSV.\\
+Correction et validation&Sept fiches, six tests unitaires et comparaisons HTTP. Les mutations entre comptes restent à documenter.&Sections 11 à 13 et volume d’audit.\\
+\end{tableau}
+
+\subsection*{Priorités avant une diffusion élargie}
+Les prochaines preuves attendues portent sur les décisions intercomptes en écriture, le succès d’une session ADMIN légitime, la validation manuelle et la traçabilité applicative. Une politique de révocation, le stockage partagé du limiteur et le chiffrement des communications relèvent d’une décision de déploiement distincte.
+
+En l’état, les contrôles présentent un résultat solide sur les parcours démontrés en laboratoire. Le manque de preuve manuelle empêche de revendiquer la satisfaction intégrale du cahier des charges. La matrice et les fiches indiquent précisément les décisions qui restent à étayer.

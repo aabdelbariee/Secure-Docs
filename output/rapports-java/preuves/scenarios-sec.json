@@ -1,0 +1,59 @@
+{
+  "horodatage_utc": "2026-12-31T10:40:11.382Z",
+  "versions": {
+    "before": {
+      "applicationVersion": "0.1.0-vulnerable",
+      "runtimeIdentity": {
+        "version": "0.1.0-vulnerable",
+        "status": "ok",
+        "runtime": "Java 24"
+      },
+      "sourceRoot": "versions/before-remediation/java-app/src",
+      "sourceRootSha256": "fd4b5ddc19d9574274ec6d9e2faf41d848b3b4cf8ac510b99023c02551dd9b18",
+      "buildFileSha256": "6b3e83dd7c92576b88002246b71a3b596f15a500cb397c5199a04582fef1b642"
+    },
+    "after": {
+      "applicationVersion": "2.0.0",
+      "runtimeIdentity": {
+        "version": "2.0.0",
+        "runtime": "Java 24",
+        "status": "ok"
+      },
+      "sourceRoot": "src",
+      "sourceRootSha256": "e6291e336ea75c74a08d9c78e8daa7193dde971bf86e7cb5947b04a6924216e9",
+      "buildFileSha256": "12753acb86872e4dbc6000f970d5114ca94e9935a3830b2a0d6a3d68eca19bb4"
+    }
+  },
+  "résultats": {
+    "SEC-001": {
+      "avant": 200,
+      "après": 404,
+      "attendu_avant_observé": true,
+      "attendu_après_observé": true
+    },
+    "SEC-002": {
+      "avant": 200,
+      "après": 403,
+      "attendu_avant_observé": true,
+      "attendu_après_observé": true
+    },
+    "SEC-003": {
+      "avant": 200,
+      "après": 401,
+      "attendu_avant_observé": true,
+      "attendu_après_observé": true
+    },
+    "SEC-004": {
+      "avant": "Origine fictive reflétée",
+      "après": "Aucune origine autorisée dans la réponse",
+      "attendu_avant_observé": true,
+      "attendu_après_observé": true
+    },
+    "SEC-005": {
+      "avant": 201,
+      "après": 400,
+      "attendu_avant_observé": true,
+      "attendu_après_observé": true
+    }
+  }
+}

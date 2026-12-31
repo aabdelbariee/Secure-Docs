@@ -1,0 +1,75 @@
+\clearpage
+\section{Méthodologie d’audit}
+\sujet{Sources P01 à P15 \quad / \quad §§ 5, 6 et 8 du sujet}
+\subsection*{Comparer des décisions, conserver la provenance}
+La campagne du 31 décembre 2026 fournit trois regards sur le même service. Les parcours métier établissent ce qu’un utilisateur voit et peut faire. Les décisions HTTP isolent la réponse du serveur. La lecture des sources situe le contrôle dans le chemin d’exécution. L’analyse conserve un verdict distinct pour chacune de ces observations.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,box/.style={fill=rang,draw=gris!35,text width=37mm,minimum height=15mm,align=center,font=\small\sffamily},edge/.style={-{Stealth[length=2mm]},semithick,gris}]
+\node[box] (a) at (0,0){\textbf{Règle métier}\\Qui peut lire la note\,?};
+\node[box] (b) at (5.3,0){\textbf{Observation}\\Réponse et contenu};
+\node[box] (c) at (10.6,0){\textbf{Décision}\\Effet avant et après};
+\node[box,fill=pale] (d) at (0,-2.25){\textbf{Périmètre}\\Rôle, objet, état};
+\node[box,fill=pale] (e) at (5.3,-2.25){\textbf{Corroboration}\\Interface et API};
+\node[box,fill=pale] (f) at (10.6,-2.25){\textbf{Portée}\\Code et cas restants};
+\draw[edge](a)--(b);\draw[edge](b)--(c);\draw[edge](d)--(a);\draw[edge](e)--(b);\draw[edge](c)--(f);
+\end{tikzpicture}
+\collegende{Chaîne de justification d’un constat à partir des pièces de recette. Élaboration du groupe, sources P01 à P03 et P11.}
+\end{center}
+
+\subsection*{Chronologie des mesures}
+\begin{tableau}{P{32mm}P{49mm}Y}
+\rowcolor{marine}\entete{Heure UTC}&\entete{Source de la mesure}&\entete{Objet de l’observation}\\
+10 h 36 min 55 s&P14, JUnit du projet Java&Six tests de composants sur le serveur corrigé.\\
+10 h 40 min 07 s&P11, recette Compose&Disponibilité et cycle fonctionnel d’un propriétaire.\\
+10 h 40 min 11 s&P01, collecteur SEC&Deux variantes, cinq décisions comparées et empreintes des sources.\\
+10 h 40 min 13 à 23 s&P03, P10 puis P02&Parcours API, assertions HTTP et observations dans Chrome.\\
+10 h 40 min 57 s&P09, début de Schemathesis&Couverture du contrat OpenAPI de la variante corrigée.\\
+10 h 43 à 10 h 48&P04 à P07, sorties ZAP&Synthèses passives et actives des deux services.\\
+10 h 49 min 02 s&P12, contrôle complémentaire&Réponse anonyme sur la santé d’Actuator.\\
+\end{tableau}
+
+Le parcours complémentaire P15 de 13 h 09 UTC est détaillé dans la section 3. Les heures sont celles consignées dans chaque série. Elles servent à distinguer les jeux de résultats. Elles ne garantissent ni une base vide au début de chaque contrôle ni l’identité exacte des objets d’une série à l’autre.
+
+\titrepage{Qualité des preuves et règles de décision}
+\subsection*{Rôle des référentiels}
+Le Top 10 OWASP 2025 nomme la famille de défaillance. Le référentiel API Security 2023 précise, pour l’autorisation, la différence entre une fonction réservée et un objet protégé. Le WSTG structure la lecture des observations d’identité, de session, d’autorisation, de validation et de configuration. ASVS 5.0.0 fournit les critères vérifiables. Cette attribution ne suppose pas une couverture intégrale de ces référentiels.
+
+\begin{tableau}{P{33mm}Y Y}
+\rowcolor{marine}\entete{Qualification}&\entete{Preuve nécessaire}&\entete{Application au projet}\\
+Constat confirmé&Une règle métier, un comportement contraire observé et une conséquence identifiable.&La note d’un compte apparaît dans le périmètre d’un autre. P01 et P03 confirment l’effet.\\
+Correction observée&Le cas comparable change de résultat et le code explique la décision.&Le filtre de propriété modifie la lecture du tiers. La lecture autorisée reste fonctionnelle dans P11.\\
+Signal à qualifier&Un outil reconnaît un motif dont l’impact métier reste incertain.&Les signaux du générateur de PDF concernent des scripts en dehors du serveur REST.\\
+Couverture partielle&Une partie de l’exigence est établie, les autres conditions restent sans observation.&Une lecture tierce refusée ne clôt pas la question des mutations entre comptes.\\
+Non évalué&Aucune observation exploitable sur la question posée.&La présence de journaux de compilation ne démontre pas une piste d’audit des authentifications.\\
+\end{tableau}
+
+\subsection*{Lien entre mesures et code}
+P01 conserve la version annoncée par chaque service et deux empreintes par variante, pour les sources et pour le fichier Gradle. Les empreintes recalculées sur les arbres locaux examinés concordent avec le relevé. Le hachage inclut les chemins et les octets des fichiers selon l’ordre du collecteur. L’index de provenance répertorie en complément les fichiers sources et les rapports natifs.
+
+Une empreinte permet une comparaison d’intégrité. La preuve de l’image exacte lancée à une date donnée exigerait aussi son identifiant immuable et une attestation de construction. Les originaux du laboratoire restent la référence pour les mesures antérieures à l’assainissement de la copie de diffusion.
+
+\bloc{Confidentialité}{Les extraits JSON diffusés conservent les décisions et leur horodatage. Les corps d’authentification, les identifiants de session, les valeurs de signature et les journaux bruts restent exclus. Les comptes visibles dans les captures sont fictifs.}
+
+\clearpage
+\section{Résultats Burp Suite}
+\sujet{Contrôle manuel demandé au § 6.1 \quad / \quad situation de la campagne Java}
+\subsection*{État de la validation manuelle}
+Le cahier des charges attend une analyse manuelle documentée des échanges. Les pièces Java disponibles associent le navigateur et un collecteur HTTP. Aucune capture Repeater ni export manuel attribuable aux deux versions Java ne permet de conclure que la vérification Burp a eu lieu. Les archives d’un prototype antérieur ne permettent pas de combler cette lacune.
+
+\subsection*{Décisions HTTP établies indépendamment}
+\begin{tableau}{P{38mm}P{21mm}P{20mm}Y}
+\rowcolor{marine}\entete{Objet de la décision}&\entete{Avant}&\entete{Après}&\entete{Lecture de la réponse}\\
+Document privé d’un autre compte&200&404&La version corrigée ne fournit pas le document. La liste du second compte confirme cette séparation.\\
+Annuaire, compte USER&200&403&Le serveur connaît le compte et refuse la fonction administrative.\\
+Identité non validée&200&401&Le serveur corrigé rejette le jeton de la comparaison SEC-003. L’expiration est mesurée à part.\\
+Santé Actuator sans session&200&401&Le point de gestion exige une authentification. Le service public de disponibilité répond toujours.\\
+\end{tableau}
+\sourcecode{Comparaisons automatisées P01, P03, P10, P11 et P12.}
+
+\subsection*{Ce qu’établit chaque statut}
+Le statut 401 place l’arrêt au stade de l’authentification pour les cas cités. Le 403 de l’annuaire indique qu’un compte reconnu ne satisfait pas la règle de rôle. Le 404 d’un document tiers résulte du prédicat appliqué à la recherche. Vu du navigateur, ces trois décisions peuvent toutes interrompre une action. Leur origine conditionne pourtant la correction à examiner.
+
+La lecture du corps et des en-têtes importe également. Pour CORS, le critère principal est l’autorisation accordée à l’origine. Pour une note, c’est la présence effective de son contenu. On ne peut donc pas convertir tous les statuts non réussis en une mesure unique de protection.
+
+\bloc{Pièce manquante pour le jury}{La clôture du § 6.1 nécessite un relevé manuel authentique, daté et expurgé, avec la version, le contexte de rôle, la décision observée et son interprétation. Le résultat de cette rubrique reste ouvert.}

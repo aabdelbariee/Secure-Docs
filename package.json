@@ -1,0 +1,26 @@
+{
+  "name": "secure-docs",
+  "version": "2.0.0",
+  "description": "Secure Docs Java Spring Boot application with isolated vulnerable and remediated variants",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "docker compose up --build -d",
+    "stop": "docker compose down",
+    "dev": "./gradlew bootRun",
+    "client:dev": "vite --config vite.config.js",
+    "build": "npm run client:build && ./gradlew --no-daemon clean test bootJar",
+    "test": "./gradlew --no-daemon test",
+    "test:compose-smoke": "node scripts/compose-smoke.mjs",
+    "client:build": "vite build --config vite.config.js"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

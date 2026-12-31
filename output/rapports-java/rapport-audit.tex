@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\VolumeCourt}{Rapport d’audit \enspace / \enspace § 10.3}
+\input{style}
+\hypersetup{pdftitle={Secure Docs — Rapport d’audit de sécurité}}
+\input{couverture}
+\begin{document}
+\couverture{Rapport d’audit de sécurité}
+\tableofcontents
+\vspace{6mm}
+\bloc{Objet du mandat}{Évaluer la confidentialité de documents associés à des comptes, expliquer les décisions d’autorisation et mesurer l’effet des corrections dans le laboratoire Java. Les sept fiches SEC réunissent le diagnostic, l’extrait de correction et les limites de chaque preuve.}
+\subsection*{Synthèse pour le jury}
+Le dossier rassemble sept constats confirmés. Cinq présentent une gravité élevée dans la version initiale. Le premier enjeu est de protéger les notes privées tout en maintenant leur accès légitime. L’annuaire exige en plus une vérification du rôle. La qualité de ces décisions dépend elle-même de la vérification de l’identité.
+
+La série comparée confirme des refus ciblés sur la version corrigée. Le point de santé public et le cycle documentaire autorisé restent disponibles. Les écritures entre comptes, la validation manuelle Burp et la journalisation nécessitent encore des pièces distinctes.
+\clearpage
+\section{Périmètre et qualité des preuves}
+Le laboratoire de l’ENSET compare la variante \ligne{0.1.0-vulnerable} sur le port 3100 et la variante \ligne{2.0.0} sur le port 3000. Les deux services répondent avec Java 24 et disposent de bases MySQL distinctes. La campagne SEC a enregistré les versions déployées et les empreintes de chaque arbre source. Les mesures complémentaires de l’API et du navigateur portent sur des jeux fictifs préparés pour leurs propres parcours. Les résultats de deux séries distinctes ont donc des périmètres qui peuvent différer.
+
+Les fiches reprennent les dix champs demandés au § 10.3. La rubrique de reproduction restitue les conditions générales et le critère d’observation du cas conservé. La vérification documentaire consiste à retrouver les statuts, les indicateurs expurgés et la version du logiciel dans les pièces sources. Les corrections décrivent les mécanismes effectivement présents dans les sources Java ou React. Le résultat après correction s’applique au cas et à la configuration étudiés.
+
+\begin{tableau}{P{40mm}Y}
+\rowcolor{marine}\entete{Nature de la preuve}&\entete{Utilisation}\\
+Comparaison SEC&Statuts et observations avant/après, associés aux empreintes source. Cinq scénarios dans P01.\\
+Parcours et tests de fonctionnement&Vue du navigateur, état du formulaire ou résultat de l’API. P02, P03 et P11.\\
+Analyse statique et dynamique&Analyse du code Java par Semgrep et comparaison de rapports natifs ZAP. P04 à P08.\\
+Vérification du contrat et contrôles ciblés&Schemathesis (P09), assertions HTTP ASVS (P10) et contrôles complémentaires (P12).\\
+\end{tableau}
+
+\subsection*{Cotation qualitative}
+\begin{tableau}{P{25mm}P{19mm}Y}
+\rowcolor{marine}\entete{Gravité}&\entete{Nombre}&\entete{Critères de ce dossier}\\
+Élevée&5&Accès indu à des documents ou à l’annuaire, obtention d’un rôle privilégié, contournement de connexion ou exécution de script auprès d’un lecteur.\\
+Moyenne&1&Politique de navigateur affaiblie, avec impact conditionné par les requêtes et le contexte du navigateur.\\
+Faible&1&Exposition d’un indicateur de santé, sans donnée privilégiée attestée.\\
+\end{tableau}
+
+Les gravités renseignent l’impact du défaut sur la variante historique dans le laboratoire. Aucune note CVSS n’a été calculée. La mise en priorité de la section 11 considère la portée du contrôle restant à établir et son effet possible sur les comptes.
+
+\clearpage
+\section{Synthèse avant et après correction}
+\begin{tableau}{P{18mm}P{31mm}P{47mm}Y}
+\rowcolor{marine}\entete{Fiche}&\entete{Défaut}&\entete{Variante vulnérable}&\entete{Variante corrigée}\\
+\hyperref[audit:001]{SEC-001}&Accès à un objet tiers&200 et contenu du document accessible à un autre USER.&404 pour l’objet d’un tiers. Document absent de la liste du second compte.\\
+\hyperref[audit:002]{SEC-002}&Accès à une fonction réservée&200 sur l’annuaire avec USER.&403 avec USER. Les routes administratives sont protégées côté serveur.\\
+\hyperref[audit:003]{SEC-003}&Confiance dans le jeton&200 sur l’annuaire avec un rôle ADMIN non légitime dans l’essai.&401 pour ce même cas. L’expiration fait l’objet d’une assertion distincte.\\
+\hyperref[audit:004]{SEC-004}&Politique CORS&Origine hors périmètre répercutée dans la réponse.&Aucune origine accordée pour le cas SEC. Refus 403 dans la série ASVS.\\
+\hyperref[audit:005]{SEC-005}&Rendu actif d’une note&201 pour la création. Appel JavaScript relevé après affichage.&400 à la création comparée. Affichage du contenu comme texte dans le client corrigé.\\
+\hyperref[audit:006]{SEC-006}&Injection SQL&Connexion 200 avec session indue. Recherche élargie de 0 à 11 correspondances dans P03.&Entrée de connexion refusée 400. Ancienne route de recherche absente, 404.\\
+\hyperref[audit:007]{SEC-007}&Santé Actuator exposée&200 pour un client anonyme.&401 pour un client anonyme sur le point Actuator étudié.\\
+\end{tableau}
+
+\bloc{Lecture des résultats}{SEC-001 à SEC-005 sont les identifiants du collecteur SEC d’origine. SEC-006 et SEC-007 sont les identifiants attribués ici aux résultats complémentaires corroborés. Les deux parcours SQL relèvent du même défaut et figurent dans une même fiche.}
+
+\subsection*{Correspondance avec le cahier des charges}
+Les cinq premiers cas couvrent l’autorisation, l’authentification, la configuration et les entrées. La sixième fiche relie deux observations à une cause SQL commune. La septième isole la santé d’Actuator des autres fonctions de supervision. Chaque fiche distingue la décision enregistrée des garanties attendues au-delà de la série. Les références de lignes portent sur la version corrigée. Les extraits conservent les instructions du projet, avec des retours à la ligne adaptés au format imprimé.
+\input{audit-fiches}
+\input{audit-analyse}
+\input{preuves/references}
+\end{document}

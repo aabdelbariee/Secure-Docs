@@ -1,0 +1,50 @@
+{
+  "semgrep-java-custom-comparison-20261231.json": {
+    "version": "1.189.0",
+    "fichiers_examinés": 32,
+    "erreurs": 0,
+    "signalements_par_règle": {
+      "java-hardcoded-weak-jwt-secret": 1,
+      "java-permit-all-security-chain": 1,
+      "java-wildcard-cors-origin": 1
+    }
+  },
+  "semgrep-before-java.json": {
+    "version": "1.189.0",
+    "fichiers_examinés": 10,
+    "erreurs": 0,
+    "signalements_par_règle": {
+      "tainted-sql-string": 3,
+      "formatted-sql-string": 2,
+      "java-hardcoded-weak-jwt-secret": 1,
+      "java-permit-all-security-chain": 1,
+      "java-wildcard-cors-origin": 1
+    }
+  },
+  "semgrep-vulnerable-active-workspace.json": {
+    "version": "1.182.0",
+    "fichiers_examinés": 9,
+    "erreurs": 0,
+    "signalements_par_règle": {
+      "java-plaintext-password-compare": 1,
+      "java-permit-all-security-chain": 1,
+      "java-wildcard-cors-origin": 1
+    }
+  },
+  "semgrep-secure-active-workspace.json": {
+    "version": "1.182.0",
+    "fichiers_examinés": 21,
+    "erreurs": 0,
+    "signalements_par_règle": {}
+  },
+  "semgrep-after-community-current-20261231.json": {
+    "version": "1.182.0",
+    "fichiers_examinés": 32,
+    "erreurs": 0,
+    "signalements_par_règle": {
+      "react-insecure-request": 6,
+      "detect-replaceall-sanitization": 8,
+      "detect-non-literal-regexp": 1
+    }
+  }
+}

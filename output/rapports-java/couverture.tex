@@ -1,0 +1,28 @@
+\input{identite}
+\newfontfamily\Garde{[lmroman10-bold.otf]}[ItalicFont={[lmroman10-bolditalic.otf]}]
+\newcommand{\couverture}[1]{%
+\begin{titlepage}\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \coordinate (haut) at (current page.north);
+  \node[inner sep=0pt] at ([yshift=-37mm]haut){\includegraphics[width=45mm]{figures/enset.png}};
+  \node[font=\Garde\fontsize{17}{20}\selectfont] at ([yshift=-76mm]haut){Département Mathématiques et Informatique};
+  \node[font=\Garde\fontsize{16.5}{20}\selectfont] at ([yshift=-91mm]haut){\filiere};
+  \draw[line width=1pt] ([xshift=-82mm,yshift=-115mm]haut) -- ([xshift=82mm,yshift=-115mm]haut);
+  \node[font=\Garde\fontsize{24}{27}\selectfont] at ([yshift=-126.5mm]haut){Secure Docs};
+  \node[font=\Garde\fontsize{18}{21}\selectfont] at ([yshift=-138mm]haut){#1};
+  \draw[line width=1pt] ([xshift=-82mm,yshift=-147mm]haut) -- ([xshift=82mm,yshift=-147mm]haut);
+  \node[anchor=west,inner sep=0pt,font=\Garde\fontsize{16}{19}\selectfont] at ([xshift=-82mm,yshift=-182mm]haut){Réalisé par\,\string:};
+  \node[anchor=east,inner sep=0pt,font=\Garde\fontsize{16}{19}\selectfont] at ([xshift=82mm,yshift=-182mm]haut){Encadré par\,\string:};
+  \node[anchor=north west,inner sep=0pt,align=left,font=\Garde\fontsize{14}{18}\selectfont] at ([xshift=-82mm,yshift=-192mm]haut){\equipe};
+  \node[anchor=north east,inner sep=0pt,align=right,font=\Garde\fontsize{14}{18}\selectfont] at ([xshift=82mm,yshift=-192mm]haut){\encadrant};
+  \node[font=\Garde\itshape\fontsize{13}{17}\selectfont] at ([yshift=-267mm]haut){Année universitaire \annee};
+\end{tikzpicture}\null
+\end{titlepage}}
+\setcounter{tocdepth}{1}
+\newcommand{\titrepage}[1]{\clearpage\subsection*{#1}}
+\newcommand{\sourcecode}[1]{\par{\small\sffamily\RaggedRight\color{gris}\textbf{Source}\enspace #1\par}\smallskip}
+\newcommand{\synthese}[1]{\clearpage\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\sujet}[1]{\par{\footnotesize\sffamily\color{gris}#1\par}}
+\newcommand{\trame}[3]{\par\smallskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{rang}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\small\textcolor{marine}{\textbf{#1}}\hfill\textcolor{mer}{#2}\par\smallskip#3}}\endgroup\par\smallskip}
+\newcommand{\collegende}[1]{\par\smallskip\begin{minipage}{\linewidth}\captionof{figure}{#1}\end{minipage}\par}
+\newcommand{\tabtitre}[1]{\par\smallskip\refstepcounter{table}{\sffamily\small\color{gris}\textbf{Tableau~\thetable}\enspace #1\par}\nobreak}

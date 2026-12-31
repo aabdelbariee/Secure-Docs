@@ -1,0 +1,19 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\VolumeCourt}{Rapport technique \enspace / \enspace § 10.2}
+\input{style}
+\input{couverture}
+\hypersetup{pdftitle={Secure Docs — Rapport technique}}
+\begin{document}
+\couverture{Rapport technique}
+\tableofcontents
+\vspace{5mm}
+\bloc{Résumé}{Secure Docs permet de gérer des notes confidentielles dans un espace documentaire commun à plusieurs comptes. Cette étude rapproche les décisions d’une version initiale et d’une version corrigée de l’API. L’analyse s’appuie sur la pile Java et MySQL, le contrat OpenAPI, le code et les observations datées du 31 décembre 2026.}
+\textbf{Mots-clés}\enspace Spring Security, contrôle d’accès, JWT, Spring Data JPA, modélisation STRIDE, ASVS, validation d’API.
+\clearpage
+\input{technique-introduction}
+\input{technique-conception}
+\input{technique-methode}
+\input{technique-outils}
+\input{technique-validation}
+\input{preuves/references}
+\end{document}

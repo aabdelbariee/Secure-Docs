@@ -1,0 +1,34 @@
+{
+  "tests": "6",
+  "errors": "0",
+  "failures": "0",
+  "skipped": "0",
+  "time": "0.783",
+  "timestamp": "2026-12-31T10:36:55.487Z",
+  "tests_détaillés": [
+    {
+      "name": "requestTextFieldsRejectNonStringJsonValues()",
+      "time": "0.331"
+    },
+    {
+      "name": "documentMaximumCountsUnicodeCodePoints()",
+      "time": "0.42"
+    },
+    {
+      "name": "passwordLengthUsesUnicodeCodePointsAsOpenApiDoes()",
+      "time": "0.025"
+    },
+    {
+      "name": "loginAttemptLimiterBlocksSixthFailureAndCanResetOnSuccess()",
+      "time": "0.001"
+    },
+    {
+      "name": "rolesAreExplicitlyNamedForJwtAuthorityMapping()",
+      "time": "0.001"
+    },
+    {
+      "name": "loginAttemptLimiterBoundsTrackedIdentities()",
+      "time": "0.0"
+    }
+  ]
+}

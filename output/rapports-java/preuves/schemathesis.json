@@ -1,0 +1,24 @@
+{
+  "version": "4.36.5",
+  "début": "2026-12-31T10:40:57.938680+00:00",
+  "terminé": true,
+  "code_sortie": 0,
+  "opérations": {
+    "total": 10,
+    "selected": 10,
+    "tested": 10,
+    "errored": 0,
+    "skipped": 0
+  },
+  "cas": {
+    "generated": 241,
+    "with_failures": 0,
+    "unique_failures": 0,
+    "without_checks": 0,
+    "errored": 0
+  },
+  "avertissements": {
+    "missing_auth": 1,
+    "missing_test_data": 3
+  }
+}

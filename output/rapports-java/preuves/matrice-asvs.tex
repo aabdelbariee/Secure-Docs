@@ -1,0 +1,17 @@
+\begin{tableau}{P{23mm}P{34mm}Y}
+\rowcolor{marine}\entete{Réf. et niv.}&\entete{Contrôle}&\entete{État et preuve sur la variante corrigée}\\
+V1.2.4 / N1&Requêtes protégées&\textbf{Vérifié} — P10, P11. Recherche ciblée à 404, CRUD réussi et dépôts JPA. Périmètre limité aux accès observés.\\
+V2.2.2 / N1&Validation serveur&\textbf{Vérifié} — P01, P10. Contenu invalide refusé à 400 et création valide à 201. Contrôles documentaires ciblés.\\
+V3.4.2 / N1&Origines CORS&\textbf{Vérifié} — P01, P10. Origine hors liste refusée à 403, sans en-tête d’autorisation de l’origine.\\
+V3.4.3 / N2&Politique CSP&\textbf{Écart} — P10, filtre HTTP. Politique globale avec object-src ’none’ et base-uri ’self’. La règle exige base-uri ’none’.\\
+V4.1.4 / N3&Méthodes HTTP&\textbf{Partiel} — P10, P11. TRACE refusé par 405 avec Allow. Matrice complète des méthodes et des routes à couvrir.\\
+V6.2.1 / N1&Mots de passe&\textbf{Vérifié} — P10. Minimum serveur de 12 points de code, confirmé par 400 et 201. Le référentiel recommande 15.\\
+V6.3.1 / N1&Tentatives de connexion&\textbf{Vérifié} — P02, P10. Sixième échec à 429 en une minute. Plafond de 50\,000 clés en mono-instance lu dans le code.\\
+V8.2.1 / N1&Autorisation par fonction&\textbf{Vérifié} — P01, P10, P12. Annuaire en rôle USER refusé à 403 et Actuator anonyme refusé à 401.\\
+V8.2.2 / N1&Autorisation par objet&\textbf{Partiel} — P01, P02. Lecture hors propriété refusée à 404. Écritures inter-utilisateurs à vérifier.\\
+V9.1.1 / N1&Intégrité du jeton&\textbf{Vérifié} — P01, P11. MAC validé avant usage des claims. Le cas de signature invalide est refusé à 401.\\
+V9.2.1 / N1&Validité temporelle&\textbf{Partiel} — P10. Expiration refusée à 401. Seuil d’entrée en validité à vérifier séparément.\\
+V16.3.1 / N2&Journal d’authentification&\textbf{Non évalué} — Aucune trace probante des opérations de connexion réussies et refusées dans le dossier.\\
+\end{tableau}
+\smallskip
+\textit{Le JSON de la campagne associe le refus du jeton expiré à V9.1.1. Dans cette matrice, cette preuve est rattachée à V9.2.1 et le contrôle du MAC s’appuie sur SEC-003.}

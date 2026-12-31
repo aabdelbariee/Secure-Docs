@@ -1,0 +1,22 @@
+[
+  {
+    "fichier": "compose-smoke.mjs",
+    "regle": "react-insecure-request",
+    "occurrences": 6
+  },
+  {
+    "fichier": "generate-report-pdfs.mjs",
+    "regle": "detect-replaceall-sanitization",
+    "occurrences": 4
+  },
+  {
+    "fichier": "render-delivery-evidence.mjs",
+    "regle": "detect-replaceall-sanitization",
+    "occurrences": 4
+  },
+  {
+    "fichier": "render-delivery-evidence.mjs",
+    "regle": "detect-non-literal-regexp",
+    "occurrences": 1
+  }
+]

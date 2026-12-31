@@ -1,0 +1,65 @@
+{
+  "debut_utc": "2026-12-31T13:09:33.328Z",
+  "fin_utc": "2026-12-31T13:09:50.289Z",
+  "app": "2.0.0",
+  "navigateur": "159.0.8154.113",
+  "interface": "React",
+  "dimensions": "2880 x 1880",
+  "echanges": [
+    [
+      "POST",
+      "/api/auth/register",
+      201
+    ],
+    [
+      "GET",
+      "/api/resources",
+      200
+    ],
+    [
+      "POST",
+      "/api/resources",
+      201
+    ],
+    [
+      "GET",
+      "/api/resources",
+      200
+    ],
+    [
+      "POST",
+      "/api/resources",
+      201
+    ],
+    [
+      "GET",
+      "/api/resources",
+      200
+    ],
+    [
+      "POST",
+      "/api/resources",
+      201
+    ],
+    [
+      "GET",
+      "/api/resources",
+      200
+    ],
+    [
+      "GET",
+      "/api/resources/{id}",
+      200
+    ],
+    [
+      "DELETE",
+      "/api/resources/{id}",
+      204
+    ],
+    [
+      "GET",
+      "/api/resources",
+      200
+    ]
+  ]
+}

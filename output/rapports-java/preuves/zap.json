@@ -1,0 +1,174 @@
+{
+  "vulnerable-passive": {
+    "version": "2.17.1",
+    "horodatage": "Thu, 31 Dec 2026 10:44:40",
+    "types_par_gravité": {
+      "2": 1,
+      "1": 4,
+      "0": 2
+    },
+    "alertes": [
+      {
+        "nom": "Content Security Policy (CSP) Header Not Set",
+        "niveau": 2,
+        "confiance": 3,
+        "occurrences": 1
+      },
+      {
+        "nom": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 1
+      },
+      {
+        "nom": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 1
+      },
+      {
+        "nom": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 3
+      },
+      {
+        "nom": "Permissions Policy Header Not Set",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 2
+      },
+      {
+        "nom": "Modern Web Application",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 1
+      },
+      {
+        "nom": "Non-Storable Content",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 5
+      }
+    ]
+  },
+  "secure-passive": {
+    "version": "2.17.1",
+    "horodatage": "Thu, 31 Dec 2026 10:43:59",
+    "types_par_gravité": {
+      "0": 2
+    },
+    "alertes": [
+      {
+        "nom": "Modern Web Application",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 1
+      },
+      {
+        "nom": "Non-Storable Content",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 5
+      }
+    ]
+  },
+  "vulnerable-active": {
+    "version": "2.17.1",
+    "horodatage": "Thu, 31 Dec 2026 10:48:52",
+    "types_par_gravité": {
+      "2": 3,
+      "1": 4,
+      "0": 3
+    },
+    "alertes": [
+      {
+        "nom": "CORS Misconfiguration",
+        "niveau": 2,
+        "confiance": 3,
+        "occurrences": 5
+      },
+      {
+        "nom": "Content Security Policy (CSP) Header Not Set",
+        "niveau": 2,
+        "confiance": 3,
+        "occurrences": 2
+      },
+      {
+        "nom": "Spring Actuator Information Leak",
+        "niveau": 2,
+        "confiance": 2,
+        "occurrences": 1
+      },
+      {
+        "nom": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 2
+      },
+      {
+        "nom": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 2
+      },
+      {
+        "nom": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 4
+      },
+      {
+        "nom": "Permissions Policy Header Not Set",
+        "niveau": 1,
+        "confiance": 2,
+        "occurrences": 3
+      },
+      {
+        "nom": "Modern Web Application",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 2
+      },
+      {
+        "nom": "Non-Storable Content",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 5
+      },
+      {
+        "nom": "User Agent Fuzzer",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 5
+      }
+    ]
+  },
+  "secure-active": {
+    "version": "2.17.1",
+    "horodatage": "Thu, 31 Dec 2026 10:46:45",
+    "types_par_gravité": {
+      "0": 3
+    },
+    "alertes": [
+      {
+        "nom": "Modern Web Application",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 2
+      },
+      {
+        "nom": "Non-Storable Content",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 5
+      },
+      {
+        "nom": "User Agent Fuzzer",
+        "niveau": 0,
+        "confiance": 2,
+        "occurrences": 5
+      }
+    ]
+  }
+}

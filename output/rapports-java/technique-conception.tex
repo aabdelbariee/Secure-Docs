@@ -1,0 +1,273 @@
+\clearpage
+\section{Architecture applicative}
+\label{tech:architecture-java}
+
+\subsection*{Déploiement comparatif}
+
+Le laboratoire met en regard deux services Java autonomes. La version corrigée \texttt{2.0.0} écoute sur \texttt{127.0.0.1:3000}, et la version pédagogique \texttt{0.1.0-vulnerable} sur \texttt{127.0.0.1:3100}. Docker Compose relie ces ports de l’hôte au port interne 8080 de chaque service. Chaque application utilise sa propre instance MySQL 8.4 et son propre volume. Les ports MySQL restent internes au déploiement. Les volumes séparés évitent qu’une inscription ou une modification effectuée dans une variante change les données de l’autre.
+
+\input{diagrammes/architecture}
+
+\begin{tableau}{P{37mm}Y P{47mm}}
+\rowcolor{marine}\entete{Élément}&\entete{Rôle dans le déploiement}&\entete{Source ou preuve}\\
+Java et Spring&Les deux projets Gradle déclarent Java 24 et Spring Boot 4.2.1. Les images de construction et d’exécution utilisent Temurin 24.&Fichiers Gradle, Dockerfiles et identité Java du relevé P01.\\
+Client React&Vite produit les ressources de \texttt{public/}. Chaque image Java embarque le client statique et le sert avec l’API, sur son origine.&\texttt{web/src/main.jsx}, Dockerfiles et capture de connexion.\\
+Services MySQL&Chaque serveur attend que sa base soit disponible. Les noms de service servent à établir la connexion interne.&\texttt{docker-compose.yml} et contrôle de fonctionnement P11.\\
+Contrat OpenAPI&La variante corrigée sert le YAML. Le contrat peut être ouvert dans un lecteur Swagger externe.&\texttt{GET /openapi.yaml} répond 200 dans P11.\\
+\end{tableau}
+
+\bloc{Apport de la migration}{La migration remplace la persistance sur fichier du prototype par un schéma relationnel et confie l’authentification à Spring Security. Les deux versions reposent désormais sur Java et MySQL. Les résultats du prototype restent en dehors de cette comparaison.}
+
+\clearpage
+\subsection*{Flux de requête et frontières de confiance}
+
+Le navigateur traite les saisies et présente les ressources renvoyées par l’API. Toute demande franchissant la frontière HTTP peut provenir d’un autre client. Le serveur décide des droits à partir de sa configuration, du principal authentifié et de l’objet demandé. Il ne déduit aucun droit de la présence d’un menu ou d’une carte dans React.
+
+\begin{center}
+\begin{tikzpicture}[
+ unité/.style={draw=mer!65,fill=pale,rounded corners=2pt,align=center,minimum height=15mm,text width=32mm,font=\small\sffamily},
+ trait/.style={-{Stealth[length=2mm]},draw=gris,line width=.65pt}]
+ \node[unité] (client) at (0,0) {React\\Requête et réponse};
+ \node[unité] (securite) at (4.15,0) {Spring Security\\Identité et accès HTTP};
+ \node[unité] (metier) at (8.3,0) {Contrôleur et service\\Validation et droits};
+ \node[unité] (mysql) at (12.45,0) {JPA et MySQL\\Lecture ou écriture};
+ \draw[trait] (client) -- (securite);
+ \draw[trait] (securite) -- (metier);
+ \draw[trait] (metier) -- (mysql);
+ \draw[trait] (mysql.south) -- ++(0,-.68) -| (client.south);
+ \node[fill=white,font=\footnotesize\sffamily,text=gris] at (6.22,-1.56) {Représentation JSON ou réponse d’erreur};
+\end{tikzpicture}
+\captionof{figure}{Traitement d’une demande métier, d’après SecurityConfig et DocumentService.}
+\end{center}
+
+\begin{enumerate}
+\item Pour les routes métier protégées, Spring Security authentifie le jeton et vérifie la règle de la route. Le principal transmis au contrôleur contient le sujet et le rôle issus du jeton validé.
+\item Spring MVC sélectionne l’opération. Un corps JSON est désérialisé dans un modèle de requête dédié, puis contrôlé par les contraintes Jakarta Validation déclarées sur ce modèle.
+\item Le service applique la règle métier dans une transaction. La consultation d’un document combine son identifiant et celui du propriétaire pour le rôle USER. Les opérations de modification et de suppression vérifient aussi la propriété ou le rôle ADMIN.
+\item Le contrôleur renvoie un modèle de réponse. L’entité persistante et le hachage du mot de passe restent hors de la représentation publique du compte.
+\end{enumerate}
+
+\begin{tableau}{P{43mm}Y}
+\rowcolor{marine}\entete{Frontière}&\entete{Données et responsabilité}\\
+Navigateur vers API&Les champs JSON, méthodes, identifiants d’objet et en-têtes entrent dans le serveur. Celui-ci valide la demande et applique ses propres contrôles.\\
+API vers MySQL&Le repository exécute les requêtes. Le schéma contrôle l’intégrité des références et l’unicité des comptes. La décision d’accès reste celle de l’API.\\
+API vers navigateur&Le client reçoit uniquement la représentation autorisée ou une erreur. Lors d’une connexion réussie, le jeton accompagne la vue publique du compte.\\
+\end{tableau}
+
+\bloc{Conditions d’observation}{Le flux navigateur–API a été observé en HTTP sur la boucle locale. La capture et le relevé d’état documentent ce déploiement. Ils ne démontrent pas les propriétés du transport d’un déploiement partagé.}
+
+\clearpage
+\subsection*{Modèle relationnel et persistance}
+
+La migration Flyway \texttt{V1\_\_create\_secure\_docs\_schema.sql} crée les deux tables de la variante corrigée. Hibernate valide le schéma au démarrage. Les entités associent chaque document à un compte obligatoire via \texttt{ManyToOne} et \texttt{owner\_id}. Un compte peut posséder plusieurs documents, ou n’en posséder aucun.
+
+\begin{center}
+\begin{tikzpicture}[
+ relation/.style={draw=mer!65,fill=pale,rounded corners=2pt,inner sep=7pt,text width=43mm,align=left,font=\small\sffamily}]
+\node[relation] (compte) at (0,0) {\textbf{app\_users}\\[2pt]
+ \texttt{id} \hfill PK\\
+ \texttt{email} \hfill unique\\
+ \texttt{password\_hash}\\
+ \texttt{role}\\
+ \texttt{created\_at}};
+\node[relation] (document) at (9,0) {\textbf{documents}\\[2pt]
+ \texttt{id} \hfill PK\\
+ \texttt{owner\_id} \hfill FK\\
+ \texttt{title}, \texttt{content}\\
+ \texttt{created\_at}\\
+ \texttt{updated\_at}};
+\draw[draw=mer,line width=.7pt] (compte.east) --
+ node[above,font=\small\sffamily]{propriété}
+ node[below,pos=.13,font=\footnotesize\sffamily]{1}
+ node[below,pos=.87,font=\footnotesize\sffamily]{0..n}
+ (document.west);
+\end{tikzpicture}
+\captionof{figure}{Modèle logique de la base du corrigé d’après la migration Flyway.}
+\end{center}
+
+\begin{tableau}{P{40mm}Y}
+\rowcolor{marine}\entete{Contrainte}&\entete{Conséquence fonctionnelle}\\
+Identifiants&Les deux entités créent un UUID de 36 caractères. La clé primaire distingue les enregistrements.\\
+Compte et rôle&L’adresse électronique est unique en base. La contrainte sur le rôle limite les valeurs à USER ou ADMIN. Le service normalise l’adresse lors de l’inscription.\\
+Clé étrangère&Chaque ligne documentaire référence un compte existant. Le service récupère ce compte à partir de l’identité authentifiée au moment de créer le document.\\
+Index documentaire&L’index sur \texttt{(owner\_id, created\_at)} correspond à l’accès aux documents d’un propriétaire par date. Le dépôt USER demande un tri décroissant.\\
+Horodatage&Les modèles JPA renseignent les dates de création à la persistance. Le document rafraîchit sa date de mise à jour lors d’une modification persistée.\\
+\end{tableau}
+
+\begin{quote}\small
+\textit{Extrait du repository corrigé \texttt{DocumentRepository.java}.}
+\begin{verbatim}
+Optional<Document> findByIdAndOwner_Id(String id, String ownerId);
+\end{verbatim}
+\end{quote}
+
+Spring Data dérive la requête de lecture à partir du nom de la méthode et reçoit l’identifiant du document et du propriétaire en paramètres distincts. Cette contrainte de lecture s’ajoute à la règle de la route. La clé étrangère, pour sa part, assure l’intégrité des données en base.
+
+\clearpage
+\section{Fonctionnalités développées}
+\label{tech:fonctionnalites-java}
+
+\subsection*{Inscription, authentification et déconnexion}
+
+React affiche le formulaire de connexion et le lien d’inscription. Le compte créé par le parcours public reçoit le rôle USER. L’adresse est normalisée et le service recherche un doublon avant l’insertion. La contrainte d’unicité en base protège aussi la cohérence quand deux écritures sont concurrentes. Spring Security fournit un encodeur BCrypt de coût 12. Le service compare le mot de passe proposé au hachage du compte ou à un hachage témoin pour un compte absent.
+
+\visuel{captures_rapport/09-application-secure-headless.png}{.30}{Formulaire React de la version corrigée. Capture du navigateur local, entrée correspondante de l’index de provenance.}{fig:conception-connexion}
+
+\begin{tableau}{P{38mm}Y P{37mm}}
+\rowcolor{marine}\entete{Étape}&\entete{Comportement du corrigé}&\entete{Vérification disponible}\\
+Inscrire&Le serveur crée le compte, renvoie une vue publique et émet un jeton. Une adresse déjà enregistrée entraîne un conflit.&Création 201 dans P11.\\
+Ouvrir une session&Le service valide les données, vérifie le hachage et renvoie la vue du compte et le jeton. Le nombre d’échecs est suivi localement.&Connexion 200 dans P11 et limitation 429 dans P10.\\
+Réutiliser la session&Le client envoie le jeton lors d’un appel protégé. L’émission prévoit une durée de quinze minutes par défaut.&État des échanges P01 et rejet à expiration dans P10.\\
+Se déconnecter&Le client retire la session de son stockage local. L’architecture Spring est sans session HTTP serveur.&Code React et configuration. Révocation immédiate non mesurée.\\
+\end{tableau}
+
+La validation du jeton intervient avant la lecture de ses claims par le contrôleur. L’API transforme les rôles reconnus en autorités Spring. La décision d’émission dépend du rôle persistant et la durée du jeton borne la période durant laquelle ce rôle peut être reconnu.
+
+\clearpage
+\subsection*{Cycle de vie du document et recherche}
+
+\begin{center}
+\begin{tikzpicture}[
+ etat/.style={draw=mer!65,fill=pale,rounded corners=2pt,align=center,minimum height=12mm,text width=30mm,font=\small\sffamily},
+ chemin/.style={-{Stealth[length=2mm]},draw=gris,line width=.6pt}]
+ \node[etat] (formulaire) at (0,0) {Saisir titre\\et contenu};
+ \node[etat] (noter) at (4.1,0) {Créer dans\\son espace};
+ \node[etat] (consulter) at (8.2,0) {Lister et\\consulter};
+ \node[etat] (modifier) at (12.3,.89) {Modifier\\via l’API};
+ \node[etat] (supprimer) at (12.3,-.89) {Confirmer\\puis supprimer};
+ \draw[chemin] (formulaire) -- (noter);
+ \draw[chemin] (noter) -- (consulter);
+ \draw[chemin] (consulter) -- (modifier);
+ \draw[chemin] (consulter) -- (supprimer);
+\end{tikzpicture}
+\captionof{figure}{Cycle documentaire, d’après le client React et les statuts de P11.}
+\end{center}
+
+\begin{tableau}{P{34mm}Y P{47mm}}
+\rowcolor{marine}\entete{Fonction}&\entete{Traitement}&\entete{Observation}\\
+Créer&La fenêtre de saisie fournit un titre et un contenu. Le DTO les valide. Le service rattache le document au sujet du jeton puis le sauvegarde.&\texttt{POST /api/resources} répond 201 dans P11.\\
+Rechercher&React filtre par titre ou contenu la collection déjà renvoyée par le serveur. La recherche dans le corrigé n’exécute pas une requête SQL construite à partir du filtre de saisie.&Code React. P02 et P03 comparent la présence du document tiers dans les deux listes.\\
+Ouvrir&La carte demande le document par son identifiant, puis ouvre le détail. Le contrôle s’applique à cette nouvelle lecture.&Lecture propre 200 dans P11. Lecture hors propriété refusée dans P01.\\
+Modifier&L’API applique son contrôle de propriété ou de rôle, puis met à jour le titre et le contenu sous transaction.&Modification de son document 200 dans P11. L’édition est attestée par l’API.\\
+Supprimer&Une action distincte demande confirmation au navigateur. L’API vérifie le droit de suppression avant d’effacer la ligne.&Suppression d’un document propre 204 dans P11.\\
+\end{tableau}
+
+\begin{quote}\small
+\textit{Extrait de \texttt{ResourceController.java}, création documentaire.}
+\begin{verbatim}
+return documents.create(jwt.getSubject(), input);
+\end{verbatim}
+\end{quote}
+
+Le principal authentifié fournit le sujet. Le modèle \texttt{DocumentInput} ne contient que les deux champs de texte. Une création ordinaire ne prend donc pas le propriétaire dans le formulaire. Les mutations s’appuient sur le contrôle serveur lors de chaque opération. La preuve de fonctionnement couvre le propriétaire. La validation dynamique de toutes les écritures inter-utilisateurs reste distincte de cette preuve.
+
+\clearpage
+\subsection*{Contrôle des rôles, administration et statuts HTTP}
+
+\begin{tableau}{P{47mm}P{38mm}Y}
+\rowcolor{marine}\entete{Périmètre}&\entete{Identité attendue par le code}&\entete{Règle}\\
+Page React, ressources statiques, \texttt{/health} et contrat&Publique&La page charge l’interface. \texttt{/health} est utilisée pour l’état général du service.\\
+Inscription et connexion&Publique, méthodes POST&Le modèle valide la demande. Le service réalise l’opération de compte et émet le jeton si elle aboutit.\\
+\texttt{/api/resources} et sous-routes&Authentifiée&USER est soumis aux règles d’objet. ADMIN a un périmètre étendu de lecture et de mutation.\\
+Annuaire des utilisateurs&ADMIN&La chaîne Spring et l’annotation du contrôleur imposent le rôle. La réponse expose des vues publiques.\\
+\texttt{/actuator/**}&ADMIN&La configuration de gestion expose seulement \texttt{health}. La route de santé de l’API reste distincte d’Actuator.\\
+\end{tableau}
+
+\begin{quote}\small
+\textit{Extraits de \texttt{AdminController.java} et \texttt{SecurityConfig.java}.}
+\begin{verbatim}
+@PreAuthorize("hasRole('ADMIN')")
+.anyRequest().denyAll())
+\end{verbatim}
+\end{quote}
+
+Le premier extrait porte sur l’annuaire. Le second clôt l’ensemble des règles HTTP après les routes déclarées. Le relevé SEC-002 démontre le refus du rôle USER. Le code accorde le droit à ADMIN. Un appel administratif valide n’est pas couvert par la série Schemathesis utilisée dans ce rapport.
+
+\begin{tableau}{P{25mm}Y}
+\rowcolor{marine}\entete{Statut}&\entete{Interprétation selon la route}\\
+400 et 415&Le contrôleur peut refuser un corps illisible, des champs invalides ou un type de contenu non accepté.\\
+401 et 403&401 signale l’absence d’authentification recevable ou, à la connexion, des identifiants refusés. 403 signale un refus d’autorisation ou de politique sur le contexte demandé.\\
+404&La lecture d’un document hors du périmètre USER répond comme un document introuvable. Lors d’une mutation, le service distingue le document absent et le document trouvé mais interdit.\\
+405 et 429&Le filtre de méthode refuse les verbes non permis sur les routes qu’il couvre. Le service de connexion limite temporairement les échecs répétés.\\
+\end{tableau}
+
+Le statut est interprété avec la méthode, la route et l’identité de la demande. Le code 401 d’un jeton expiré et celui du scénario SEC-003 relèvent de deux observations distinctes. Les preuves P01, P10 et P11 conservent les statuts associés à leur contexte.
+
+\clearpage
+\input{technique-parcours}
+\clearpage
+\section{Modélisation des menaces}
+\label{tech:menaces-java}
+
+\subsection*{Actifs et périmètres de confiance}
+
+L’analyse STRIDE porte sur les flux représentés dans le schéma d’architecture. Les scénarios concernent des comptes fictifs, les deux versions accessibles localement et des journaux d’outils séparés. Elle retient en priorité les actifs dont la perte affecterait directement la confidentialité ou l’intégrité des documents.
+
+\begin{tableau}{P{39mm}P{53mm}Y}
+\rowcolor{marine}\entete{Actif}&\entete{Flux et lieu de stockage}&\entete{Propriété attendue}\\
+Documents et propriétaire&Lecture et mutation via API. Texte et relation de propriété dans MySQL.&Réserver le contenu aux identités autorisées et préserver le lien de propriété.\\
+Identité et rôle&Compte dans MySQL. Vue du compte et jeton dans la réponse d’authentification.&Émettre le privilège voulu et vérifier l’autorisation lors de l’action.\\
+Identifiants de connexion&Formulaire, requête d’authentification et hachage en base.&Garder le hachage hors des réponses. Contrôler la comparaison côté serveur.\\
+Clé de signature et jeton&Clé configurée côté API. Jeton conservé par le client pour les appels suivants.&Limiter la clé au service qui signe et valider les jetons reçus.\\
+Journaux et preuves&Sorties d’outils et réponses normalisées dans les livrables.&Relier les décisions à une série identifiée, sans reproduire de données confidentielles.\\
+État de l’exploitation&État général du service et information de santé de l’infrastructure.&Exposer seulement les informations nécessaires à chaque public.\\
+\end{tableau}
+
+\subsection*{Hypothèses de revue}
+
+\begin{itemize}
+\item \textbf{Identités comparées.} L’accès anonyme, le rôle USER propriétaire, le rôle USER tiers et le rôle ADMIN représentent des contextes distincts. La couverture d’un rôle ou d’une méthode ne s’étend pas automatiquement aux autres.
+\item \textbf{Répartition des contrôles.} Le navigateur facilite le parcours. La chaîne Spring contrôle la route et le service métier contrôle l’objet. La base garantit de son côté la structure, l’unicité et les références.
+\item \textbf{Déploiement retenu.} Les bases ont des volumes distincts. Cette séparation écarte le mélange de données pendant la comparaison. L’interconnexion réseau d’un déploiement tiers et sa configuration TLS restent hors du périmètre observé.
+\item \textbf{Nature des preuves.} La lecture source montre une règle et ses conditions. Un relevé HTTP prouve une décision dans un contexte particulier. Une capture montre le résultat visible par l’utilisateur. Une alerte d’outil sert à orienter cette vérification.
+\end{itemize}
+
+\bloc{Choix du point d’observation}{Pour le contrôle de propriété, la lecture de l’API et l’affichage de la liste sont deux preuves complémentaires. La première montre la décision du service pour une ressource. La seconde montre l’effet sur le parcours utilisateur.}
+
+\clearpage
+\subsection*{Matrice STRIDE et vérifications associées}
+
+La matrice associe chaque menace à un flux, au contrôle en place et à l’observation disponible. Un état partiel indique que la preuve couvre une décision précise ou que le contrôle a été lu dans le code.
+
+\begin{tableau}{P{30mm}P{43mm}Y}
+\rowcolor{marine}\entete{Catégorie et flux}&\entete{Conséquence redoutée}&\entete{Contrôle et portée de preuve}\\
+Usurpation\newline Connexion&Une identité ou un privilège est accepté sans authentification fiable.&Vérification BCrypt et limiteur. La recette d’authentification confirme la limitation locale (P03, P10). Le scénario SEC-003 évalue la confiance dans le jeton (P01).\\
+Altération\newline Document et rôle&Une écriture modifie un document tiers. Un rôle altéré change le périmètre autorisé.&Validation des DTO et contrôle de propriété des mutations. La modification par le propriétaire réussit (P11). Le contrôle du rôle porté par le jeton relève de SEC-003 (P01).\\
+Répudiation\newline Événement d’accès&Une décision ou une action ne peut être rattachée à une observation datée.&Les traces des séries sont référencées dans l’index de provenance. La couverture des événements de sécurité dans les journaux applicatifs reste à vérifier.\\
+Divulgation\newline Liste, détail, annuaire et gestion&Des documents, des comptes ou l’état technique franchissent leur périmètre.&Le repository limite les lectures USER. L’annuaire et Actuator requièrent ADMIN. Les refus de lecture tierce et d’accès anonyme à Actuator sont établis (P01, P02, P12).\\
+Déni de service\newline Connexion et tailles&Les échecs répétés consomment les ressources. Les entrées chargent le traitement.&Fenêtre de limitation et tailles maximales des champs. P10 observe 429 dans le cas étudié. Absence de mesure de capacité et de comportement distribué.\\
+Élévation de privilèges\newline Annuaire et claims&Une identité ordinaire obtient les droits d’administration.&Rôle contrôlé à l’entrée et dans le contrôleur administratif. Vérification du jeton avant usage des claims. Les causes et les refus de SEC-002 et SEC-003 sont distincts (P01).\\
+\end{tableau}
+
+Le confinement réseau et la séparation des volumes réduisent le risque pour le poste de travail lors de la comparaison. Pour le navigateur, CORS fixe le périmètre de lecture inter-origine et la politique CSP restreint les ressources chargées. Ces décisions d’exposition complètent les contrôles serveur. La propriété d’un document et le droit à l’annuaire restent des décisions de l’API.
+
+\clearpage
+\subsection*{Priorités et couverture résiduelle}
+
+La priorité suit l’impact métier et la solidité de l’observation. Une lecture confidentielle ou un accès administratif non autorisé prime sur une alerte de configuration de portée indirecte. Chaque résultat est rattaché au build et au périmètre décrits dans les preuves.
+
+\begin{tableau}{P{34mm}P{47mm}Y}
+\rowcolor{marine}\entete{Priorité}&\entete{Décision à préserver}&\entete{Preuve disponible et limite}\\
+1. Confidentialité documentaire&Le serveur réserve liste et lecture au propriétaire ou à ADMIN.&P01, P02 et P03 établissent la lecture hors propriété et la visibilité avant/après. Les mutations inter-utilisateurs appellent une preuve dédiée.\\
+1. Privilèges d’administration&Un compte USER ne reçoit pas le droit d’annuaire. Le serveur utilise seulement les claims d’un jeton validé.&P01 distingue le refus d’accès et le refus de signature. P10 établit à part le rejet d’un jeton expiré. La branche administrative positive n’est pas couverte dans P09.\\
+1. Intégrité du traitement&Les champs textuels restent traités comme des données par l’interface et la persistance.&P03 documente les différences des parcours métier. Le code corrigé utilise des repositories dérivés et la saisie est filtrée avant stockage.\\
+2. Exposition des services&La politique d’origine est explicite. Les informations d’Actuator sont restreintes.&P01 et P12 couvrent les décisions observées, P04 à P07 recensent les types d’alertes. La portée de ces mesures reste celle du laboratoire.\\
+2. Disponibilité et visibilité&Le service limite localement les tentatives et conserve les éléments de recette utiles à l’analyse.&Le résultat 429 est établi sur une instance. Les mesures de charge et la politique de journalisation restent hors couverture.\\
+\end{tableau}
+
+\begin{center}
+\begin{tikzpicture}[
+ etape/.style={draw=mer!65,fill=pale,rounded corners=2pt,text width=34mm,align=center,minimum height=13mm,font=\small\sffamily},
+ lien/.style={-{Stealth[length=2mm]},draw=gris,line width=.65pt}]
+ \node[etape] (actif) at (0,0) {Actif et\\conséquence};
+ \node[etape] (decision) at (4.15,0) {Règle du\\service};
+ \node[etape] (mesure) at (8.3,0) {Observation\\datée};
+ \node[etape] (portee) at (12.45,0) {Conclusion et\\limite};
+ \draw[lien] (actif) -- (decision);
+ \draw[lien] (decision) -- (mesure);
+ \draw[lien] (mesure) -- (portee);
+\end{tikzpicture}
+\captionof{figure}{Critères de qualification retenus par le groupe pour les contrôles P01 à P12.}
+\end{center}
+
+Le rapport d’audit détaille les écarts confirmés dans la variante pédagogique. Les sections suivantes présentent les campagnes outillées et les limites de leurs preuves. Les décisions actuelles de recette ne constituent pas une évaluation exhaustive des menaces.

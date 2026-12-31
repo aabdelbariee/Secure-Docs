@@ -1,0 +1,196 @@
+{
+  "tests": "10",
+  "errors": "0",
+  "failures": "0",
+  "skipped": "0",
+  "time": "123.870048",
+  "tests_détaillés": [
+    {
+      "name": "POST /api/auth/login",
+      "time": "6.137753"
+    },
+    {
+      "name": "POST /api/auth/register",
+      "time": "0.360236"
+    },
+    {
+      "name": "POST /api/resources",
+      "time": "0.625094"
+    },
+    {
+      "name": "PUT /api/resources/{id}",
+      "time": "59.240839"
+    },
+    {
+      "name": "GET /api/admin/users",
+      "time": "0.129191"
+    },
+    {
+      "name": "GET /api/resources",
+      "time": "0.115744"
+    },
+    {
+      "name": "GET /api/resources/{id}",
+      "time": "56.394923"
+    },
+    {
+      "name": "GET /health",
+      "time": "0.551222"
+    },
+    {
+      "name": "GET /openapi.yaml",
+      "time": "0.134551"
+    },
+    {
+      "name": "DELETE /api/resources/{id}",
+      "time": "0.180495"
+    }
+  ],
+  "valid_rates": {
+    "POST /api/auth/login": {
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "POST /api/auth/register": {
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 4,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 1,
+        "rejected": 0
+      }
+    },
+    "POST /api/resources": {
+      "coverage": {
+        "accepted": 7,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "PUT /api/resources/{id}": {
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 7,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 2,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /api/resources": {
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /api/resources/{id}": {
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 1,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 2,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /health": {
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /openapi.yaml": {
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "DELETE /api/resources/{id}": {
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 1,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 2,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    }
+  },
+  "phases": {
+    "examples": {
+      "status": "skip",
+      "skip_reason": null
+    },
+    "coverage": {
+      "status": "success",
+      "skip_reason": null
+    },
+    "fuzzing": {
+      "status": "success",
+      "skip_reason": null
+    },
+    "stateful": {
+      "status": "skip",
+      "skip_reason": "not_applicable"
+    }
+  },
+  "running_time": 124.1474392429991
+}

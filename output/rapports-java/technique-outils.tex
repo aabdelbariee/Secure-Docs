@@ -1,0 +1,163 @@
+\clearpage
+\section{Résultats OWASP ZAP}
+\sujet{Analyse dynamique, ZAP 2.17.1 \quad / \quad pièces P04 à P07}
+Les quatre rapports distinguent l’observation du trafic en mode passif et l’analyse active enregistrée pour chaque application. L’unité principale est le \textbf{type d’alerte}. Une même règle peut apparaître sur plusieurs réponses. Les occurrences renseignent l’étendue de l’observation dans le trafic collecté.
+
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=9mm,font=\sffamily\small]
+\definecolor{faible}{HTML}{3F7B96}
+\foreach \i in {0,...,10}{\draw[gris!20] (\i,0.2)--(\i,4.2);\node[text=gris,font=\sffamily\footnotesize] at (\i,-.08){\i};}
+\foreach \nom/\y/\m/\l/\n in {Passif avant/3.75/1/4/2,Passif après/2.8/0/0/2,Actif avant/1.65/3/4/3,Actif après/0.7/0/0/3}{
+\node[anchor=east] at (-.12,\y){\nom};
+\ifnum\m>0 \fill[ocre] (0,\y-.32) rectangle (\m,\y+.32);\node[white] at (\m/2,\y){\m};\fi
+\ifnum\l>0 \fill[faible] (\m,\y-.32) rectangle (\m+\l,\y+.32);\node[white] at (\m+\l/2,\y){\l};\fi
+\fill[gris!18] (\m+\l,\y-.32) rectangle (\m+\l+\n,\y+.32);
+\node[marine] at (\m+\l+\n/2,\y){\n};
+}
+\foreach \x/\clr/\leg in {-1/ocre/Moyenne,3/faible/Faible,6.4/gray!24/Information}{
+\fill[\clr] (\x,-1.1) rectangle (\x+.38,-.72);\node[anchor=west,font=\sffamily\footnotesize] at (\x+.48,-.91){\leg};}
+\end{tikzpicture}
+\collegende{Types d’alertes ZAP par gravité. Aucun niveau élevé dans ces quatre relevés. Sources P04 à P07.}
+\end{center}
+
+\begin{tableau}{P{42mm}r r Y}
+\rowcolor{marine}\entete{État observé}&\entete{Types}&\entete{Occurrences}&\entete{Répartition des occurrences}\\
+Passif initial&7&14&1 moyenne, 7 faibles, 6 informatives.\\
+Passif corrigé&2&6&6 informatives.\\
+Actif initial&10&31&8 moyennes, 11 faibles, 12 informatives.\\
+Actif corrigé&3&12&12 informatives.\\
+\end{tableau}
+\sourcecode{Comptage des instances par type dans \path{preuves/zap.json}.}
+
+\subsection*{Interprétation dynamique}
+Sur le périmètre actif, les trois types moyens et les quatre types faibles initiaux ne réapparaissent plus après correction. Les trois catégories informatives conservent les mêmes volumes. Ce constat situe les changements sur les mécanismes de configuration et de protection du navigateur. Les deux modes ont des observations communes. Additionner leurs alertes compterait plusieurs fois certains phénomènes.
+
+Un outil peut reconnaître un en-tête absent sans connaître le propriétaire d’une note. Les cinq fiches de gravité élevée du rapport d’audit restent donc compatibles avec l’absence d’alerte ZAP de niveau élevé. L’effet métier est documenté par d’autres pièces.
+
+\titrepage{Lecture des alertes et décisions de qualification}
+\begin{tableau}{P{39mm}P{31mm}Y}
+\rowcolor{marine}\entete{Signal initial}&\entete{Actif, P06}&\entete{Analyse et décision}\\
+Origine CORS&5 occurrences, niveau moyen&Le constat SEC-004 est étayé par la réponse enregistrée dans P01. L’autorisation d’origine disparaît dans le cas corrigé.\\
+Politique CSP absente&2 occurrences, niveau moyen&P10 montre un en-tête sur le corrigé. La présence d’une politique ne résout pas à elle seule l’écart ASVS sur la base des URL.\\
+Spring Actuator&1 occurrence, niveau moyen&P12 confirme la disponibilité anonyme du seul indicateur de santé étudié. SEC-007 limite la gravité au contenu effectivement démontré.\\
+COEP, COOP, CORP&2, 2 et 4 occurrences faibles&Le filtre du corrigé fixe les règles d’intégration des ressources et d’isolation entre contextes de navigation.\\
+Permissions Policy&3 occurrences faibles&Le serveur corrigé interdit l’accès à la caméra, au micro et à la géolocalisation. Ces fonctions sont inutiles à la prise de notes.\\
+Technologie et cache&2 et 5 informations&L’application charge un client JavaScript. Les observations portant sur le cache n’établissent pas la fuite d’un document.\\
+Variation du client&5 informations&La catégorie décrit le trafic observé. Aucun privilège supplémentaire n’est établi par cette seule entrée.\\
+\end{tableau}
+
+\subsection*{Pourquoi ces signaux évoluent ensemble}
+Les réponses du serveur corrigé traversent un filtre commun. La stratégie d’ouverture sépare les contextes de navigation, celle d’intégration restreint les chargements et celle des ressources restreint leur réutilisation par d’autres origines. Une décision centralisée peut donc modifier plusieurs catégories d’alertes sans impliquer plusieurs corrections indépendantes.
+
+\trame{Extrait du filtre de réponse}{Java, version corrigée}{\ttfamily\footnotesize
+response.setHeader("Cross-Origin-Opener-Policy", "same-origin");\\
+response.setHeader("Cross-Origin-Embedder-Policy", "require-corp");\\
+response.setHeader("Cross-Origin-Resource-Policy", "same-origin");}
+\sourcecode{\path{security/SecurityHeadersFilter.java}, méthode \ligne{doFilterInternal}.}
+L’attribution reste prudente. Le filtre est visible dans le code, et les sorties natives n’indiquent plus ces manques. La vérification de toutes les réponses d’erreur et de toutes les ressources tierces dépasserait les données de cette série.
+
+\titrepage{Synthèses natives de la campagne active}
+\visuel{captures_rapport/15-zap-vulnerable-active-final-20261231.png}{.365}{État initial. Les trois types moyens et les quatre faibles figurent dans le rapport HTML de ZAP, P06.}{fig:zapavant}
+\visuel{captures_rapport/16-zap-secure-active-final-20261231.png}{.365}{État corrigé. Les trois types restants sont informatifs. Source native ZAP, P07.}{fig:zapapres}
+Les captures conservent les catégories de l’outil. Le graphique précédent ajoute les occurrences calculées à partir des fichiers JSON associés.
+
+\clearpage
+\section{Résultats Semgrep}
+\sujet{Analyse statique des sources \quad / \quad cinq relevés distincts sous P08}
+\subsection*{L’unité de comparaison est le profil de règles}
+Semgrep signale un motif dans un fichier et à un emplacement. Pour conclure à sa disparition, il faut d’abord vérifier le moteur, le jeu de règles et le code parcouru. La comparaison la plus directe provient du relevé Java commun aux deux arbres. Les trois correspondances ciblées se situent toutes dans l’état initial. Le profil étendu donne une information complémentaire sur les accès SQL.
+
+\begin{tableau}{P{42mm}P{23mm}P{19mm}Y}
+\rowcolor{marine}\entete{Périmètre}&\entete{Moteur}&\entete{Fichiers}&\entete{Constats du relevé}\\
+Java, deux arbres, règles locales&1.189.0&32&3 sur l’état initial et 0 sur l’état corrigé.\\
+Java initial, profil mixte&1.189.0&10&8 signaux dont les 3 motifs locaux et 5 correspondances sur du SQL.\\
+Java initial, jeu antérieur&1.182.0&9&3 signaux, dont la comparaison directe du mot de passe.\\
+Java corrigé, jeu antérieur&1.182.0&21&0 correspondance dans cette sélection.\\
+Profil communautaire, lot corrigé&1.182.0&32&15 correspondances dans trois scripts auxiliaires du projet.\\
+\end{tableau}
+\sourcecode{Résumé des cinq fichiers P08 dans \path{preuves/semgrep.json}. Aucun de ces relevés ne déclare d’erreur d’analyse.}
+
+\subsection*{Trois motifs Java à rapprocher de l’exécution}
+\begin{tableau}{P{43mm}Y P{32mm}}
+\rowcolor{marine}\entete{Motif initial}&\entete{Mécanisme examiné dans le corrigé}&\entete{Corroboration}\\
+Secret de laboratoire dans le code&Configuration externe, contrôle de longueur et validation par le décodeur.&P01, SEC-003.\\
+Chaîne permissive&Règles par route, autorité ADMIN, décision restrictive en dernier recours.&P01, SEC-002 et P12.\\
+Origine trop large&Origine explicite et liste de méthodes et d’en-têtes limitée.&P01, SEC-004 et P10.\\
+\end{tableau}
+Le profil historique et le profil courant affichent chacun trois signaux initiaux. Le premier comporte un constat portant sur la comparaison des mots de passe. Le second contient la règle de clé de démonstration. Le même total recouvre donc deux ensembles différents.
+
+\titrepage{Du signal statique à la conséquence métier}
+\subsection*{Deux lectures complémentaires de la couche de données}
+Le relevé étendu compte trois correspondances liées au cheminement de données vers SQL et deux liées à la construction des chaînes. Ces motifs peuvent désigner une même opération logique. Le dossier fonctionnel confirme des effets sur la connexion et la recherche. Le rapport d’audit les rassemble sous SEC-006 pour conserver une unité de cause.
+
+Dans la version corrigée, Spring Data déduit le prédicat du nom de la méthode. La valeur d’identité est transmise comme argument. La structure de la sélection par identifiant et propriétaire est fixée dans le dépôt de données. Le service détermine qui peut emprunter la branche administrative.
+\trame{Méthodes de dépôt}{Java, Spring Data JPA}{\ttfamily\footnotesize
+Optional<AppUser> findByEmailIgnoreCase(String email);\\
+List<Document> findByOwner\_IdOrderByCreatedAtDesc(String ownerId);\\
+Optional<Document> findByIdAndOwner\_Id(String id, String ownerId);}
+\sourcecode{Déclarations extraites de \path{AppUserRepository.java} et \path{DocumentRepository.java}.}
+
+\subsection*{Qualification des quinze correspondances communautaires}
+\begin{tableau}{P{62mm}r Y}
+\rowcolor{marine}\entete{Emplacement}&\entete{Nombre}&\entete{Portée et décision de revue}\\
+\path{compose-smoke.mjs}&6&Appels HTTP du client de recette locale. Leur contexte doit être distingué de celui d’un déploiement accessible au public.\\
+\path{generate-report-pdfs.mjs}&4&Transformations de texte destinées aux documents. La provenance des entrées et le format de sortie conditionnent l’impact réel.\\
+\path{render-delivery-evidence.mjs}&5&Quatre motifs de remplacement et une expression régulière dynamique dans le générateur de preuves.\\
+\end{tableau}
+\sourcecode{Regroupement des entrées par chemin, profil communautaire P08.}
+Ces chemins renvoient aux utilitaires de la campagne. Aucun des quinze résultats ne désigne une classe du serveur Java. Compter quinze vulnérabilités supplémentaires sur l’application fausserait la synthèse. Les déclarer tous sans conséquence exigerait une analyse individuelle des flux d’entrée et de sortie.
+
+\bloc{Limite du zéro}{Le bilan de zéro signal dans le profil local corrigé signifie que ce profil n’a reconnu aucun de ses motifs dans l’arbre considéré. Il ne garantit ni la correction de toutes les décisions d’autorisation, ni l’absence d’autres défauts.}
+
+\clearpage
+\section{Résultats Schemathesis}
+\sujet{Contrat OpenAPI 3.0.3 \quad / \quad version applicative 2.0.0 \quad / \quad P09 et P13}
+\subsection*{Du schéma d’entrée au verdict de contrat}
+Le fichier YAML décrit sept chemins et dix opérations. La collection expose deux opérations et la ressource individuelle en expose trois. Les opérations liées aux comptes, à la supervision, à la documentation et à l’administration complètent le contrat. Le schéma indique le type des champs, les bornes de longueur, les champs obligatoires et les codes de réponse attendus.
+
+\trame{Extrait de DocumentInput}{openapi.yaml}{\ttfamily\footnotesize
+title:\\
+\hspace*{4mm}type: string\\
+\hspace*{4mm}minLength: 1\\
+\hspace*{4mm}maxLength: 120}
+Le contrat décrit également, en prose, l’absence de chevrons et l’obligation d’avoir un caractère significatif. Une description textuelle n’a pas la même portée qu’une contrainte structurée pour le générateur. Le contrôle serveur et les tests de composants permettent de vérifier les règles qui ne sont pas intégralement exprimées dans le schéma.
+
+\begin{tableau}{P{37mm}P{33mm}Y}
+\rowcolor{marine}\entete{Phase de P09}&\entete{État}&\entete{Interprétation}\\
+Exemples&Ignorée&Le relevé ne permet pas d’attribuer des résultats à cette phase.\\
+Couverture&Réussie&Les conditions générées depuis le contrat ont fait l’objet de contrôles.\\
+Génération de cas&Réussie&Les variantes générées n’ont produit aucun échec enregistré dans cette série.\\
+Enchaînements avec état&Non applicable&La série ne démontre pas un cycle complet impliquant des objets créés puis réutilisés.\\
+\end{tableau}
+\sourcecode{Schemathesis 4.36.5, rapport JSON démarré à 10 h 40 min 57 s UTC.}
+
+\subsection*{Résultat de la campagne retenue}
+Les dix opérations ont été sélectionnées et testées. Le bilan compte 241 cas générés, zéro échec, zéro erreur et zéro cas sans contrôle. Le processus s’est terminé normalement en 124,15 secondes. Le JUnit contient dix entrées, une par opération. Il s’agit d’un autre niveau d’agrégation que les 241 cas. Les 267 cas cités dans une campagne antérieure ne sont pas additionnés à ceux-ci.
+
+\bloc{Ce que mesure le résultat}{Une réponse de refus prévue par le contrat peut être parfaitement valide pour le générateur. Le total de cas réussis ne dit donc pas combien d’opérations ont agi sur un document existant.}
+
+\titrepage{Couverture réelle des dix opérations}
+Le rapport JSON comporte un sous-ensemble de compteurs nommé \ligne{valid\_rates}. Le tableau additionne, par opération, les deux phases exécutées. Les temps proviennent du JUnit associé. Les tirets indiquent une absence de compteur. Les autres zéros proviennent directement du relevé.
+
+\begin{tableau}{Y r r r r}
+\rowcolor{marine}\entete{Opération}&\entete{Admis}&\entete{Conflits}&\entete{Inaccessibles}&\entete{Temps (s)}\\
+Connexion&2&0&0&6,138\\
+Inscription&0&5&0&0,360\\
+Création d’un document&8&0&0&0,625\\
+Modification par identifiant&0&0&9&59,241\\
+Annuaire administratif&—&—&—&0,129\\
+Liste de documents&2&0&0&0,116\\
+Lecture par identifiant&0&0&3&56,395\\
+Santé publique&2&0&0&0,551\\
+Contrat OpenAPI&2&0&0&0,135\\
+Suppression par identifiant&0&0&3&0,180\\
+\rowcolor{pale}\textbf{Somme des compteurs}&\textbf{16}&\textbf{5}&\textbf{15}&\textbf{123,870}\\
+\end{tableau}
+\sourcecode{P09, agrégation de \ligne{accepted}, \ligne{conflicts} et \ligne{unreachable}. Les compteurs \ligne{rejected} sont nuls. Le total de durée est celui de la suite JUnit.}
+
+\subsection*{Deux avertissements qui changent l’interprétation}
+Les 36 observations des compteurs de validité décrivent un sous-ensemble des 241 cas. Quinze sont classées inaccessibles sur les trois opérations par identifiant. L’avertissement \ligne{missing\_test\_data} concerne ces mêmes opérations. Un objet existant reste nécessaire pour observer une lecture réussie ou la persistance d’une modification.
+
+Les deux opérations les plus longues, modification et lecture unitaires, cumulent 115,636 secondes, soit environ 93,4\,\% de la durée JUnit. Cette durée est celle de scénarios de test et ne représente pas la latence d’une requête utilisateur. Leur coût élevé ne prouve pas une meilleure couverture métier.
+
+Enfin, l’annuaire fait l’objet d’un avertissement sur le contexte d’authentification. Le verdict USER est connu par P01. Le succès effectif d’un ADMIN légitime reste à établir pour cette campagne. P11 apporte, de son côté, la preuve positive du cycle d’un propriétaire.

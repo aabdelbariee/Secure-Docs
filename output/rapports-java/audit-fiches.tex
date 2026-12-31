@@ -1,0 +1,353 @@
+% Corps du rapport d'audit CCN3. À inclure dans rapport-audit.tex.
+\begingroup
+\newcommand{\auditChamp}[2]{\par\smallskip\noindent\textbf{\sffamily\color{marine}#1}\enspace #2\par}
+\newcommand{\auditRepere}[2]{\par\medskip{\sffamily\small\textbf{#1}\par #2\par}}
+\newcommand{\auditTitreCorrection}[2]{\subsection*{#1 \enspace / \enspace #2}}
+\setlength{\parskip}{8pt}
+\linespread{1.11}\selectfont
+
+\clearpage
+\section{SEC-001 — Contrôle d’accès au document}\label{audit:001}
+\bloc{Élevée \enspace / \enspace Accès à un objet}{
+Lecture d’une note hors propriété. Le relevé SEC donne HTTP 200 avant correction et HTTP 404 après correction. La note privée disparaît également de la liste du second compte.}
+
+\auditChamp{Identifiant}{SEC-001.}
+\auditChamp{Catégorie OWASP}{API1 (2023), défaut d’autorisation au niveau de l’objet. A01 (2025), défaut de contrôle d’accès.}
+\auditChamp{Endpoint ou composant}{Lecture individuelle sur \path{/api/resources/{id}}, liste des documents et traitement serveur de la propriété.}
+\auditChamp{Description}{La variante vulnérable restitue une note privée à un titulaire de compte qui n’en est pas propriétaire. Le défaut concerne l’autorisation appliquée à une ressource particulière, une fois le compte identifié.}
+\auditChamp{Scénario de reproduction documenté}{La comparaison concernait deux comptes fictifs de rôle USER et une note appartenant à l’un d’eux. La preuve retenue réunit le statut de lecture et l’indicateur de présence de la note dans la liste de l’autre compte.}
+\auditChamp{Preuve technique}{P01 associe SEC-001 aux statuts 200 et 404. P03 enregistre la présence de la note dans la liste du second compte avant correction, puis son absence. L’observation du tableau de bord en P02 concorde avec la lecture de la liste par API.}
+\auditChamp{Impact}{Un autre compte peut lire le contenu d’une note confidentielle. Une équipe qui range des documents privés dans l’application perd la garantie de cloisonnement entre les comptes ordinaires.}
+\auditChamp{Gravité}{Élevée. La collecte constate une réponse favorable à une lecture hors propriété et un contenu accessible lors de la consultation de liste. La conséquence dépasse la seule visibilité d’un identifiant.}
+\auditChamp{Correction}{\texttt{DocumentService} filtre la lecture des utilisateurs ordinaires par propriétaire. La liste utilise le même critère. Les mutations ont une vérification de propriété ou de rôle avant modification de l’objet.}
+\auditChamp{Résultat après correction}{Le second compte reçoit 404 pour la lecture étudiée. Sa liste ne contient plus la note privée. La campagne retenue ne vérifie pas de façon exhaustive les mutations entre utilisateurs.}
+
+\auditRepere{Pièces de preuve}{P01 pour le cas SEC-001. P02 pour l’observation navigateur. P03 pour la lecture, le statut et l’indicateur de visibilité de la liste. P11 pour les parcours ordinaires du propriétaire.}
+
+\clearpage
+\auditTitreCorrection{SEC-001}{Autoriser la lecture par propriétaire}
+
+La décision individuelle porte à la fois sur l’identité de la note et sur celle du compte appelant. Le service choisit une recherche par propriété pour les rôles ordinaires. Pour ADMIN, il sélectionne la ressource directement. La conversion en vue de réponse intervient après la recherche et son contrôle.
+
+\auditRepere{Extrait de DocumentRepository.java, lignes 10 et 11}{\path{src/main/java/ma/enset/securedocs/repository/DocumentRepository.java}.}
+{\small
+\begin{verbatim}
+List<Document> findByOwner_IdOrderByCreatedAtDesc(String ownerId);
+Optional<Document> findByIdAndOwner_Id(String id, String ownerId);
+\end{verbatim}
+}
+
+\auditRepere{Utilisation dans DocumentService.java}{\path{src/main/java/ma/enset/securedocs/service/DocumentService.java}. Lignes 26 à 32 pour la liste. Lignes 34 à 40 pour la lecture. Lignes 49 à 68 pour le contrôle avant écriture. Lignes 70 à 72 pour le statut 404.}
+
+\begin{tableau}{P{43mm}P{32mm}P{32mm}Y}
+\rowcolor{marine}\entete{Observation}&\entete{Vulnérable}&\entete{Corrigé}&\entete{Pièce}\\
+Lecture de note hors propriété & 200 & 404 & P01, SEC-001\\
+Note visible par le second compte & Oui & Non & P02 et P03\\
+Lecture par le compte de recette propriétaire & Hors de ce volet comparatif & 200 & P11\\
+Mutation d’une note d’un autre compte & Non mesurée par cette série & Règle de propriété visible dans le code & \texttt{DocumentService}\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{La lecture individuelle et la liste forment deux décisions distinctes. Pour la première, P01 identifie le statut retourné au second compte. Pour la seconde, P03 documente l’élément effectivement présent ou absent. P11 exerce le parcours du propriétaire dans le build corrigé. La protection des mutations relève d’un autre chemin du service.}
+
+\bloc{Interprétation métier}{
+Le 404 de la lecture individuelle suit la politique du service pour une ressource que le compte n’est pas habilité à consulter. Le parcours du propriétaire et la comparaison avec le second compte relient le résultat HTTP au comportement attendu de la liste et du détail.}
+
+\clearpage
+\section{SEC-002 — Accès à l’annuaire avec USER}\label{audit:002}
+\bloc{Élevée \enspace / \enspace Accès à une fonction}{
+Un compte ordinaire valide reçoit la réponse de l’annuaire sur le build vulnérable. Il reçoit HTTP 403 sur le build corrigé.}
+
+\auditChamp{Identifiant}{SEC-002.}
+\auditChamp{Catégorie OWASP}{API5 (2023), défaut d’autorisation au niveau de la fonction. A01 (2025), défaut de contrôle d’accès.}
+\auditChamp{Endpoint ou composant}{\path{/api/admin/users}, méthode GET, chaîne Spring Security et contrôleur de l’annuaire.}
+\auditChamp{Description}{La fonction d’annuaire est réservée au rôle ADMIN. La variante vulnérable répond à un utilisateur ordinaire authentifié. Cette décision expose une fonction d’administration au-delà des responsabilités attribuées à ce rôle.}
+\auditChamp{Scénario de reproduction documenté}{Le relevé met en regard les deux variantes pour un compte synthétique de rôle USER disposant d’une session valide. L’objet de la comparaison est la décision serveur appliquée à l’annuaire.}
+\auditChamp{Preuve technique}{P01 et P03 consignent 200 avant correction et 403 après correction. P10 confirme, dans sa série de contrôles ciblés, le refus appliqué au rôle USER sur la version corrigée.}
+\auditChamp{Impact}{Un utilisateur ordinaire peut consulter les métadonnées et les rôles associés à d’autres comptes. Le défaut élargit ainsi la visibilité du répertoire au-delà de la fonction de gestion.}
+\auditChamp{Gravité}{Élevée. Un compte ordinaire atteint une fonction réservée avec un résultat favorable dans la campagne de comparaison.}
+\auditChamp{Correction}{La chaîne de filtrage et le contrôleur exigent ADMIN. Le contrôleur construit des vues de compte dédiées après la décision d’autorisation.}
+\auditChamp{Résultat après correction}{Le rôle USER reçoit 403. La campagne Schemathesis P09 ne possède pas le contexte ADMIN nécessaire pour valider le parcours autorisé avec son propre client.}
+
+\auditRepere{Pièces de preuve}{P01 et P03 pour la comparaison HTTP. P10 pour la vérification ciblée du refus. P09 pour la portée du contrat testé.}
+
+\clearpage
+\auditTitreCorrection{SEC-002}{Faire appliquer le rôle côté serveur}
+
+Deux couches participent à la protection. La chaîne Spring filtre les routes administratives, puis le contrôleur déclare l’autorisation requise au niveau de la méthode. L’interface peut adapter la navigation. La route reste protégée lorsque la décision est prise indépendamment de l’affichage du menu.
+
+\auditRepere{Extrait d’AdminController.java, lignes 19 à 21}{\path{src/main/java/ma/enset/securedocs/web/AdminController.java}.}
+{\small
+\begin{verbatim}
+@GetMapping("/users")
+@PreAuthorize("hasRole('ADMIN')")
+public Map<String, List<ApiModels.UserView>> users() {
+\end{verbatim}
+}
+
+\auditRepere{Compléments de code}{\path{src/main/java/ma/enset/securedocs/security/SecurityConfig.java}, lignes 92 à 99, pour le filtre. \path{src/main/java/ma/enset/securedocs/web/ApiModels.java}, lignes 22 à 26, pour les métadonnées exposées par la vue.}
+
+\begin{tableau}{P{45mm}P{41mm}Y}
+\rowcolor{marine}\entete{Type de preuve}&\entete{Résultat}&\entete{Interprétation}\\
+Rôle USER, comparaison SEC & 200 avant, 403 après & Le résultat corrigé correspond à un compte identifiable dont le rôle ne permet pas la consultation.\\
+Rôle USER, assertions ASVS & 403 & Contrôle ciblé complémentaire P10.\\
+Rôle ADMIN, campagne générée & Contexte absent & P09 ne valide pas le parcours autorisé par la suite générée.\\
+Construction de la réponse & Vue de compte dédiée & Le code borne les champs exposés par l’annuaire et ne renvoie pas le hachage du mot de passe.\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{P01 et P10 étayent la restriction avec une session valide de rôle USER. P09 borne la couverture du parcours ADMIN dans la campagne générée. La lecture du contrôleur détermine les données que ce chemin est conçu pour restituer lorsqu’une consultation est autorisée.}
+
+\bloc{Interprétation métier}{
+L’annuaire relève de l’administration des comptes. Le refus de SEC-002 valide la frontière de rôle avec une session USER reconnue. L’attribution d’un rôle à un jeton dont la signature doit être rejetée constitue le contrôle distinct présenté dans la fiche SEC-003.}
+
+\clearpage
+\section{SEC-003 — Confiance dans un jeton portant le rôle ADMIN}\label{audit:003}
+\bloc{Élevée \enspace / \enspace Intégrité de l’identité et du rôle}{
+La comparaison consigne HTTP 200 sur la version vulnérable et HTTP 401 sur la version corrigée. L’assertion d’expiration est une seconde mesure.}
+
+\auditChamp{Identifiant}{SEC-003.}
+\auditChamp{Catégorie OWASP}{API2 (2023), défaut d’authentification. A07 (2025), défaillance de l’authentification.}
+\auditChamp{Endpoint ou composant}{Validation JWT dans Spring Security et décision d’accès à la fonction d’annuaire.}
+\auditChamp{Description}{La variante vulnérable repose sur une clé faible de démonstration attribuée à ce seul laboratoire. La comparaison a obtenu un accès à la fonction administrative avec un JWT portant un rôle non légitime pour ce cas.}
+\auditChamp{Scénario de reproduction documenté}{P01 conserve les résultats associés au même cas de jeton d’essai avec un rôle ADMIN sur les deux builds Java. La décision de l’annuaire permet de reconnaître l’acceptation ou le rejet du cas.}
+\auditChamp{Preuve technique}{Le relevé du 31 décembre à 10 h 40 UTC assigne le statut 200 à la variante vulnérable et 401 à la variante corrigée. Le fichier associe les résultats à l’identité de chaque build et aux empreintes des arbres source.}
+\auditChamp{Impact}{Un rôle privilégié non légitime donne accès aux fonctions administratives. Le relevé atteste l’autorisation indue de consulter l’annuaire dans ce cas.}
+\auditChamp{Gravité}{Élevée. La campagne observe une autorisation administrative accordée sur la base d’un jeton que la variante corrigée rejette.}
+\auditChamp{Correction}{La clé est fournie par la configuration du build corrigé. Nimbus vérifie le MAC HS256, puis les validateurs de JWT contrôlent l’émetteur et le temps de validité avant la conversion du rôle en autorité Spring.}
+\auditChamp{Résultat après correction}{SEC-003 reçoit 401 dans P01. P10 consigne également 401 pour un jeton expiré dans un test distinct du contrôle de signature.}
+
+\auditRepere{Pièces de preuve}{P01 pour le statut et les identités de build, P10 pour l’assertion d’expiration. Les deux fichiers documentent des contrôles différents.}
+
+\clearpage
+\auditTitreCorrection{SEC-003}{Valider le jeton avant de lire le rôle}
+
+La variante corrigée crée le décodeur avec une clé fournie par la configuration et impose HS256. Le validateur lié à l’émetteur applique aussi les contraintes temporelles du JWT. La conversion du rôle en autorité appartient à la chaîne Spring de traitement des jetons validés.
+
+\auditRepere{Extrait de SecurityConfig.java, lignes 68 à 71}{\path{src/main/java/ma/enset/securedocs/security/SecurityConfig.java}.}
+{\small
+\begin{verbatim}
+NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
+        .macAlgorithm(MacAlgorithm.HS256).build();
+decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
+return decoder;
+\end{verbatim}
+}
+
+\auditRepere{Chaîne de décision}{\textbf{Réception du jeton}\enspace $\rightarrow$\enspace
+\textbf{MAC, émetteur et temps}\enspace $\rightarrow$\enspace
+\textbf{Rôle reconnu}\enspace $\rightarrow$\enspace
+\textbf{Droits de la route}.}
+Lignes 75 à 82 du même fichier pour la conversion de \texttt{USER} et \texttt{ADMIN} en autorités. Ligne 100 pour le branchement du convertisseur JWT. Lignes 105 à 114 pour les réponses génériques d’authentification et d’accès.
+
+\begin{tableau}{P{46mm}P{36mm}Y}
+\rowcolor{marine}\entete{Contrôle étudié}&\entete{Résultat}&\entete{Conclusion du contrôle}\\
+Jeton présentant un rôle ADMIN non légitime & 200 avant, 401 après & Discordance de signature rejetée par le corrigé dans P01.\\
+Jeton expiré sur le corrigé & 401 & Refus temporel observé dans l’assertion indépendante P10.\\
+Session valide d’un utilisateur ordinaire & 403 sur l’annuaire corrigé & Refus de rôle dans SEC-002. La session est identifiable.\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{P01 relie le résultat de signature à l’identité des deux builds. Le code établit le contrôle d’émetteur. P10 renseigne le refus lié à l’expiration. L’audit conserve séparément le résultat HTTP, l’état de session et la règle d’autorisation afin de limiter chaque conclusion à la propriété vérifiée.}
+
+\bloc{Interprétation métier}{
+Le serveur peut accorder des capacités différentes à des comptes identifiés. Le résultat SEC-003 étaye la vérification de l’identité avant l’autorisation. Il laisse ouvertes la rotation des clés et la révocation immédiate d’une session encore valide.}
+
+\clearpage
+\section{SEC-004 — Origine CORS trop permissive}\label{audit:004}
+\bloc{Moyenne \enspace / \enspace Politique de navigateur}{
+Le build vulnérable accorde une origine hors de la politique prévue dans le cas étudié. Le build corrigé ne l’accorde pas.}
+
+\auditChamp{Identifiant}{SEC-004.}
+\auditChamp{Catégorie OWASP}{API8 (2023) et A02 (2025), mauvaise configuration de sécurité.}
+\auditChamp{Endpoint ou composant}{Traitement de l’origine CORS dans la chaîne Spring et en-têtes de réponse associés.}
+\auditChamp{Description}{Le build vulnérable reflète une origine qui n’appartient pas au périmètre attendu. La politique appliquée par le navigateur peut alors permettre à une page d’une autre origine de lire une réponse dans des conditions qui dépendent du contexte.}
+\auditChamp{Scénario de reproduction documenté}{La comparaison archivée examine la décision du serveur pour la même origine synthétique hors politique sur les deux versions. Le critère P01 repose sur l’origine accordée dans la réponse.}
+\auditChamp{Preuve technique}{P01 relève le renvoi de l’origine sur la version vulnérable et son absence sur la version corrigée. Le scan actif P06 relève une alerte moyenne CORS sur la variante vulnérable. P10 observe un refus 403 dans son propre contrôle d’origine non autorisée.}
+\auditChamp{Impact}{La séparation des origines du navigateur est affaiblie. L’accès à des informations dépend des droits de la session, de ce que le navigateur transmet et des en-têtes produits. Les preuves archivées ne montrent pas d’exfiltration.}
+\auditChamp{Gravité}{Moyenne. L’écart de configuration est démontré et les conséquences sur les données varient selon le contexte du navigateur.}
+\auditChamp{Correction}{La configuration CORS du corrigé inscrit l’origine attendue dans une liste explicite. Elle déclare les méthodes et les en-têtes admis, avec la prise en charge des identifiants CORS désactivée.}
+\auditChamp{Résultat après correction}{P01 ne relève aucune origine accordée dans le cas SEC-004. P10 consigne 403 pour son contrôle hors politique. Ces deux résultats se rapportent à leurs requêtes respectives.}
+
+\auditRepere{Pièces de preuve}{P01 pour la comparaison de l’en-tête, P06 pour le signal dynamique et P10 pour l’assertion HTTP ciblée.}
+
+\clearpage
+\auditTitreCorrection{SEC-004}{Déclarer l’origine autorisée}
+
+Le composant CORS enregistre une origine fournie par configuration. La liste des méthodes et celle des en-têtes traduisent les besoins du client Web. La chaîne utilise ce composant avant d’appliquer les règles de rôle pour les opérations protégées.
+
+\auditRepere{Extrait de SecurityConfig.java, lignes 121 à 125}{\path{src/main/java/ma/enset/securedocs/security/SecurityConfig.java}. Les lignes 88 à 100 montrent l’intégration à la chaîne.}
+{\small
+\begin{verbatim}
+CorsConfiguration configuration = new CorsConfiguration();
+configuration.setAllowedOrigins(List.of(origin));
+configuration.setAllowedMethods(
+        List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+configuration.setAllowCredentials(false);
+\end{verbatim}
+}
+
+\begin{tableau}{P{43mm}P{37mm}Y}
+\rowcolor{marine}\entete{Point vérifié}&\entete{Observation}&\entete{Portée}\\
+Origine examinée avant correction & Répercutée dans la réponse & P01, propriété de l’en-tête.\\
+Origine examinée après correction & Absence d’origine accordée & P01, même cas comparé.\\
+Refus hors politique dans la suite de contrôle & HTTP 403 & P10, mesure indépendante.\\
+Scan actif sur le build vulnérable & Alerte moyenne CORS & P06, corroboration de la configuration dans le périmètre scanné.\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{Un en-tête CORS, un statut HTTP et une alerte ZAP mesurent des éléments différents. P01 permet d’attribuer l’absence d’origine accordée au cas SEC-004. P10 établit le refus de la requête dans son échantillon. Le signal P06 apporte une indication de configuration sur le build vulnérable.}
+
+\bloc{Interprétation métier}{
+Une page Web autorisée doit garder accès aux besoins normaux de l’interface. Une autre origine ne reçoit pas l’autorisation CORS pour le cas comparé. L’autorisation de lire une note reste déterminée côté serveur par l’identité et la propriété, indépendamment de la politique de navigateur.}
+
+\clearpage
+\section{SEC-005 — Exécution de script lors du rendu d’une note}\label{audit:005}
+\bloc{Élevée \enspace / \enspace Intégrité du contenu affiché}{
+Le build vulnérable enregistre la note et l’instrumentation relève un appel JavaScript à l’ouverture. Le build corrigé refuse la création comparée avec HTTP 400.}
+
+\auditChamp{Identifiant}{SEC-005.}
+\auditChamp{Catégorie OWASP}{A05 (2025), injection de script côté navigateur.}
+\auditChamp{Endpoint ou composant}{Création de notes via \path{/api/resources}, stockage MySQL et rendu React du détail d’une note.}
+\auditChamp{Description}{Dans la version vulnérable, un contenu de note balisé est conservé et affiché comme contenu actif. L’observation porte sur son comportement au moment de la consultation dans le navigateur.}
+\auditChamp{Scénario de reproduction documenté}{La campagne emploie un document synthétique de validation. Elle distingue trois observations sur le cas archivé, l’acceptation du document, sa relecture et l’appel enregistré par l’instrumentation navigateur.}
+\auditChamp{Preuve technique}{P01 et P03 consignent 201 à la création vulnérable. P03 rapproche la relecture du stockage initial. P02 relève un appel JavaScript intercepté par Chrome headless lors du rendu. Le champ d’observation d’une boîte de dialogue native est négatif.}
+\auditChamp{Impact}{Un lecteur autorisé à consulter la note peut déclencher un comportement actif dans l’origine de l’application. Des actions au nom de ce lecteur ou des lectures de données dans cette origine font partie des effets possibles.}
+\auditChamp{Gravité}{Élevée. Le contenu est persistant et l’instrumentation atteste le comportement actif lors de l’affichage du détail.}
+\auditChamp{Correction}{Les DTO imposent un type texte et des contraintes de taille et de forme. Le rendu corrigé traite le contenu d’une note comme du texte. La politique de sécurité du contenu encadre aussi les sources autorisées pour les scripts.}
+\auditChamp{Résultat après correction}{La création correspondante reçoit 400. La suite de contrôle accepte une note conforme dans ses propres essais. Les preuves couvrent les contenus et les parcours examinés.}
+
+\auditRepere{Pièces de preuve}{P01 pour 201 et 400. P02 pour le rendu instrumenté. P03 pour la persistance du contenu. P10 pour le cas de création conforme.}
+
+\clearpage
+\auditTitreCorrection{SEC-005}{Valider les entrées et présenter le document comme texte}
+
+Le contrôleur applique les contraintes du modèle de document dès la désérialisation et la validation de la requête. Les chemins de création et de modification font appel au service après cette étape. Le traitement serveur est distinct du rendu de la note et de la politique de sécurité du contenu du navigateur.
+
+\auditRepere{Extrait de ResourceController.java, lignes 40 à 44}{\path{src/main/java/ma/enset/securedocs/web/ResourceController.java}.}
+{\small
+\begin{verbatim}
+@ResponseStatus(HttpStatus.CREATED)
+public ApiModels.DocumentView create(
+        @Valid @RequestBody ApiModels.DocumentInput input,
+        @AuthenticationPrincipal Jwt jwt) {
+    return documents.create(jwt.getSubject(), input);
+}
+\end{verbatim}
+}
+
+\auditRepere{Autres éléments de correction}{\path{src/main/java/ma/enset/securedocs/web/ApiModels.java}, lignes 30 à 32, pour le modèle de document. \path{web/src/main.jsx}, composant de détail du document, pour le rendu texte du build corrigé. \path{src/main/java/ma/enset/securedocs/security/SecurityHeadersFilter.java} pour les en-têtes de réponse.}
+
+\begin{tableau}{P{49mm}P{33mm}Y}
+\rowcolor{marine}\entete{Point observé}&\entete{Résultat}&\entete{Preuve et portée}\\
+Création dans l’état vulnérable & HTTP 201 & P01 et P03, document accepté.\\
+Relecture dans l’état vulnérable & Contenu conservé & P03, observation du contenu stocké.\\
+Affichage dans l’état vulnérable & Appel JavaScript relevé & P02, observation de Chrome headless instrumenté.\\
+Création comparée dans l’état corrigé & HTTP 400 & P01 et P03, cas balisé refusé.\\
+Création conforme sur le build corrigé & HTTP 201 & P10 et P11, contrôle de non-régression métier.\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{Le statut 201 de la variante vulnérable renseigne l’acceptation de la note. La relecture confirme la persistance dans ce cas. L’enregistrement de Chrome renseigne l’exécution lors du rendu. Dans la version corrigée, le 400 situe le premier refus avant le stockage.}
+
+\bloc{Interprétation métier}{
+Le propriétaire peut créer des notes de texte conformes. Le lecteur reçoit le contenu sous forme de texte dans le parcours corrigé. Le résultat du cas balisé documente le rejet de l’entrée comparée, indépendamment de la visibilité d’une boîte native dans le navigateur.}
+
+\clearpage
+\section{SEC-006 — Construction non paramétrée de requêtes SQL}\label{audit:006}
+\bloc{Élevée \enspace / \enspace Séparation des données de requête}{
+La version vulnérable accorde une session indue. Une seconde observation, issue de la recherche, montre un jeu de résultats élargi dans le même laboratoire.}
+
+\auditChamp{Identifiant}{SEC-006. Identifiant attribué aux observations complémentaires de connexion et de recherche.}
+\auditChamp{Catégorie OWASP}{A05 (2025), injection SQL.}
+\auditChamp{Endpoint ou composant}{Connexion sur \path{/api/auth/login}, ancienne recherche sur \path{/api/resources/search} et accès MySQL.}
+\auditChamp{Description}{Dans la variante vulnérable, des données de connexion et de recherche influencent la structure des requêtes SQL. Les deux parcours illustrent une même catégorie de défaut au niveau de la couche de persistance.}
+\auditChamp{Scénario de reproduction documenté}{P03 présente deux essais sur données fictives. Le premier mesure l’ouverture de session. Le second compare le nombre de correspondances de référence au nombre observé pour son cas de vérification.}
+\auditChamp{Preuve technique}{P03 relève HTTP 200 et l’ouverture de session dans le cas vulnérable, puis aucun résultat de référence et onze résultats dans le cas de recherche associé. P02 indique onze éléments visibles dans le parcours d’interface. P08 apporte une corroboration statique dans son propre périmètre.}
+\auditChamp{Impact}{Une identité indue peut recevoir une session. Le jeu documentaire rendu peut aussi s’élargir au-delà du résultat attendu. Les relevés ne démontrent pas de mutation ni de destruction de données.}
+\auditChamp{Gravité}{Élevée. La campagne a observé une session accordée à tort et un élargissement des résultats accessibles.}
+\auditChamp{Correction}{La connexion et les recherches documentaires corrigées passent par des méthodes de repository Spring Data JPA. L’accès à un document comporte un contrôle de propriété. La recherche d’interface opère sur la liste déjà autorisée.}
+\auditChamp{Résultat après correction}{P03 relève 400 à la connexion pour ce cas et 404 pour l’ancienne recherche serveur. Le smoke test P11 conserve les parcours normaux de connexion et de consultation documentaire.}
+
+\auditRepere{Pièces de preuve}{P02 pour la capture de résultats, P03 pour les comparaisons HTTP, P08 pour les constats statiques et P11 pour les parcours de référence.}
+
+\clearpage
+\auditTitreCorrection{SEC-006}{Séparer la recherche de compte et le contrôle du mot de passe}
+
+Le service remet l’adresse normalisée au repository et vérifie le mot de passe à l’aide de l’encodeur. La recherche du compte s’exprime sous forme d’une méthode dérivée de Spring Data. Le traitement des listes de documents repose sur des méthodes de repository et sur le contexte de propriété présenté en SEC-001.
+
+\auditRepere{Extraits de la couche d’accès corrigée}{\path{src/main/java/ma/enset/securedocs/repository/AppUserRepository.java}, lignes 8 à 11. Puis \path{src/main/java/ma/enset/securedocs/service/AuthService.java}, lignes 52 à 54.}
+{\small
+\begin{verbatim}
+public interface AppUserRepository extends JpaRepository<AppUser, String> {
+    Optional<AppUser> findByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCase(String email);
+}
+\end{verbatim}
+\begin{verbatim}
+AppUser user = users.findByEmailIgnoreCase(email).orElse(null);
+boolean validPassword = passwordEncoder.matches(request.password(),
+        user == null ? dummyPasswordHash : user.getPasswordHash());
+\end{verbatim}
+}
+
+\begin{tableau}{P{47mm}P{34mm}Y}
+\rowcolor{marine}\entete{Contrôle}&\entete{Observation}&\entete{Lecture}\\
+Connexion du cas comparé & 200 avant, 400 après & P03, décision associée au cas archivé.\\
+Recherche avant correction & 0 puis 11 & P03, résultats sur son propre jeu de données.\\
+Ancienne route de recherche sur le corrigé & 404 & P03, absence de la route dans l’état comparé.\\
+Accès au document dans le corrigé & Repository JPA et propriété & Code corrigé et résultat de lecture SEC-001.\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{La validation de la couche de persistance demande de lire les routes conservées. La différence de statut constatée par P03 documente les deux anciennes surfaces. La source du repository atteste que le service corrigé délègue à Spring Data sa recherche par valeur et le smoke test confirme la réussite des parcours ordinaires.}
+
+\bloc{Interprétation métier}{
+La connexion reste disponible pour un compte autorisé. Le client peut parcourir les documents auxquels l’API lui donne accès. Le 404 de l’ancienne route renseigne la suppression de ce chemin. Les repositories et leurs contrôles établissent le choix défensif retenu pour les routes en service.}
+
+\clearpage
+\section{SEC-007 — Accès anonyme à la santé d’Actuator}\label{audit:007}
+\bloc{Faible \enspace / \enspace Exposition de supervision}{
+Un client anonyme consulte le point de santé Actuator sur la version vulnérable. La version corrigée répond HTTP 401 dans le contrôle correspondant.}
+
+\auditChamp{Identifiant}{SEC-007. Identifiant attribué au contrôle complémentaire du point de santé Actuator.}
+\auditChamp{Catégorie OWASP}{API8 (2023) et A02 (2025), mauvaise configuration de sécurité.}
+\auditChamp{Endpoint ou composant}{Route \path{/actuator/health}, configuration d’exposition des points Actuator et règle Spring d’autorisation.}
+\auditChamp{Description}{La configuration vulnérable fournit l’état de santé Actuator à un client sans session. Le service dispose aussi d’un point public de santé distinct, \path{/health}. La distinction permet d’identifier le résultat qui relève de l’administration.}
+\auditChamp{Scénario de reproduction documenté}{P12 compare la décision des deux variantes pour un client anonyme sur le point de santé Actuator. La mesure retient le statut HTTP de la route étudiée.}
+\auditChamp{Preuve technique}{P12 observe 200 sur la variante vulnérable et 401 sur le corrigé. Le rapport dynamique P06 signale la surface Actuator et P10 confirme 401 dans le contrôle de la version corrigée.}
+\auditChamp{Impact}{Exposition anonyme d’un signal de disponibilité issu du composant d’administration. Les relevés étudiés n’attestent ni données sensibles ni accès à des commandes de gestion.}
+\auditChamp{Gravité}{Faible pour l’observation de santé effectivement démontrée. La règle automatique ZAP classe une famille plus large au niveau moyen.}
+\auditChamp{Correction}{Le corrigé expose le seul point Actuator de santé, sous contrôle ADMIN, et masque ses détails. Le point public minimal de l’application relève d’un parcours séparé.}
+\auditChamp{Résultat après correction}{Un client anonyme reçoit 401 sur Actuator en P10 et P12. Le point public \path{/health} répond 200 dans le smoke test P11.}
+
+\auditRepere{Pièces de preuve}{P12 pour le contrôle complémentaire avant/après. P06 pour le signal du scanner. P10 et P11 pour les deux observations distinctes de la santé après correction.}
+
+\clearpage
+\auditTitreCorrection{SEC-007}{Réserver Actuator à la supervision autorisée}
+
+La correction borne l’exposition du composant Actuator et protège cet espace par un rôle. Elle maintient une réponse publique minimale pour le contrôle de disponibilité du service. La route publique et l’espace de gestion répondent ainsi à deux besoins de supervision différents.
+
+\auditRepere{Extrait d’application.yml, lignes 29 à 36}{\path{src/main/resources/application.yml}. Le code de \path{src/main/java/ma/enset/securedocs/security/SecurityConfig.java}, lignes 94 à 99, distingue le point public et les routes de gestion.}
+{\small
+\begin{verbatim}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+\end{verbatim}
+}
+
+\begin{tableau}{P{44mm}P{41mm}Y}
+\rowcolor{marine}\entete{Route ou mécanisme}&\entete{Résultat}&\entete{Utilisation}\\
+\path{/actuator/health}, anonyme avant & HTTP 200 & P12, état Actuator accessible dans le laboratoire vulnérable.\\
+\path{/actuator/health}, anonyme après & HTTP 401 & P10 et P12, accès de supervision soumis à authentification.\\
+\path{/health}, public après & HTTP 200 & P11, disponibilité minimale contrôlée.\\
+Accès ADMIN à Actuator & Condition déclarée dans Spring & Contrôle de rôle dans le code. Les preuves citées portent sur la requête anonyme et la disponibilité publique.\\
+\end{tableau}
+
+\auditRepere{Couverture du contrôle}{Le YAML décrit les points de gestion exposés et la forme de leur réponse. Spring applique les conditions d’accès. P12 et P10 évaluent l’accès sans session. P11 vérifie l’autre route, publique et prévue pour la santé élémentaire. Aucune observation de ce volet ne porte sur une session ADMIN.}
+
+\bloc{Interprétation métier}{
+Le service conserve un signal de disponibilité pour la supervision de base. La collecte ne valide que la réponse anonyme d’Actuator et la route publique après correction. La gravité de la fiche se rapporte à ce signal établi sur la variante vulnérable.}
+
+\endgroup

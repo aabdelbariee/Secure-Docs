@@ -1,0 +1,17 @@
+﻿Fichier;Titre de la figure;Fonctionnalité;Légende académique;Section du rapport;Source
+01-inscription.png;Formulaire d’inscription;Création du compte de démonstration;Le formulaire initial présente les informations nécessaires à l’ouverture d’un espace individuel.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+02-espace-vide.png;Espace du nouveau compte;Première réponse de la collection;La collection est vide après l’inscription. Le compteur indique zéro et le bouton de création reste disponible.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+03-creation.png;Saisie d’une note;Création d’un document privé;La saisie du titre et du contenu précède la création de la note. Le serveur associe le document au compte courant.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+04-tableau-de-bord.png;Tableau de bord du propriétaire;Affichage de la collection;Après trois créations confirmées, les trois cartes et le compteur du tableau de bord concordent.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+05-lecture.png;Lecture individuelle;Consultation du détail;La fenêtre présente le contenu de la note et sa date après une réponse HTTP 200.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+06-recherche.png;Filtrage de la collection;Recherche locale par texte;La recherche restreint l’affichage à une note parmi les trois documents déjà autorisés.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+07-apres-suppression.png;Suppression confirmée;Actualisation après retrait;Le retrait renvoie HTTP 204 puis la collection actualisée contient deux notes.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+08-deconnexion.png;Retour à la connexion;Fin de session dans le client;Le navigateur revient au formulaire de connexion. Cette vue ne démontre pas une invalidation côté serveur.;Rapport technique, § 3;P15 • Chrome • 31 décembre 2026
+09-application-secure-headless.png;Connexion;Authentification;Le formulaire fournit un point d’entrée commun aux comptes de la version corrigée.;Technique § 3;P02
+10-workflow-idor-secure-bob-headless.png;Espace du second compte;Visibilité de la collection;Le second compte consulte un tableau de bord dont la note privée du premier compte est absente.;Audit § 10;P02 et P03
+11-workflow-login-throttle-vulnerable-headless.png;Refus de connexion initial;Affichage de l’échec;Le formulaire initial conserve un message d’échec après la série de refus.;Audit § 10;P02 et P03
+12-workflow-login-throttle-secure-headless.png;Temporisation;Restriction de connexion;La vue corrigée affiche une temporisation associée au statut 429.;Audit § 10;P02 et P03
+13-zap-vulnerable-passive-final-20261231.png;ZAP, version initiale;Analyse passive;Le bilan natif de l’analyse passive détaille les catégories d’alerte de la version initiale.;Audit § 10;P04
+14-zap-secure-passive-final-20261231.png;ZAP, version corrigée;Analyse passive;Le bilan natif de l’analyse passive détaille les catégories d’alerte de la version corrigée.;Audit § 10;P05
+15-zap-vulnerable-active-final-20261231.png;ZAP, version initiale;Analyse active;Le bilan natif de l’analyse active détaille les catégories d’alerte de la version initiale.;Technique § 7;P06
+16-zap-secure-active-final-20261231.png;ZAP, version corrigée;Analyse active;Le bilan natif de l’analyse active détaille les catégories d’alerte de la version corrigée.;Technique § 7;P07
